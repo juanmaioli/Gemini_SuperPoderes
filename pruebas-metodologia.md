@@ -1,221 +1,221 @@
-# Testing Superpowers Skills
+# Probando Habilidades de Superpowers
 
-This document describes how to test Superpowers skills, particularly the integration tests for complex skills like `subagent-driven-development`.
+Este documento describe cómo probar las habilidades de Superpowers, particularmente las pruebas de integración para habilidades complejas como `subagent-driven-development`.
 
-## Overview
+## Resumen
 
-Testing skills that involve subagents, workflows, and complex interactions requires running actual Claude Code sessions in headless mode and verifying their behavior through session transcripts.
+Probar habilidades que involucran subagentes, flujos de trabajo e interacciones complejas requiere ejecutar sesiones reales de Claude Code en modo "headless" (sin interfaz) y verificar su comportamiento a través de las transcripciones de la sesión.
 
-## Test Structure
+## Estructura de las Pruebas
 
 ```
 tests/
 ├── claude-code/
-│   ├── test-helpers.sh                    # Shared test utilities
+│   ├── test-helpers.sh                    # Utilidades de prueba compartidas
 │   ├── test-subagent-driven-development-integration.sh
-│   ├── analyze-token-usage.py             # Token analysis tool
-│   └── run-skill-tests.sh                 # Test runner (if exists)
+│   ├── analyze-token-usage.py             # Herramienta de análisis de tokens
+│   └── run-skill-tests.sh                 # Ejecutor de pruebas (si existe)
 ```
 
-## Running Tests
+## Ejecución de Pruebas
 
-### Integration Tests
+### Pruebas de Integración
 
-Integration tests execute real Claude Code sessions with actual skills:
+Las pruebas de integración ejecutan sesiones reales de Claude Code con habilidades reales:
 
 ```bash
-# Run the subagent-driven-development integration test
+# Ejecutar la prueba de integración de subagent-driven-development
 cd tests/claude-code
 ./test-subagent-driven-development-integration.sh
 ```
 
-**Note:** Integration tests can take 10-30 minutes as they execute real implementation plans with multiple subagents.
+**Nota:** Las pruebas de integración pueden tardar entre 10 y 30 minutos, ya que ejecutan planes de implementación reales con múltiples subagentes.
 
-### Requirements
+### Requisitos
 
-- Must run from the **superpowers plugin directory** (not from temp directories)
-- Claude Code must be installed and available as `claude` command
-- Local dev marketplace must be enabled: `"superpowers@superpowers-dev": true` in `~/.claude/settings.json`
+- Deben ejecutarse desde el **directorio del plugin de superpowers** (no desde directorios temporales).
+- Claude Code debe estar instalado y disponible como el comando `claude`.
+- El marketplace de desarrollo local debe estar habilitado: `"superpowers@superpowers-dev": true` en `~/.claude/settings.json`.
 
-## Integration Test: subagent-driven-development
+## Prueba de Integración: subagent-driven-development
 
-### What It Tests
+### Qué se prueba
 
-The integration test verifies the `subagent-driven-development` skill correctly:
+La prueba de integración verifica que la habilidad `subagent-driven-development` funcione correctamente:
 
-1. **Plan Loading**: Reads the plan once at the beginning
-2. **Full Task Text**: Provides complete task descriptions to subagents (doesn't make them read files)
-3. **Self-Review**: Ensures subagents perform self-review before reporting
-4. **Review Order**: Runs spec compliance review before code quality review
-5. **Review Loops**: Uses review loops when issues are found
-6. **Independent Verification**: Spec reviewer reads code independently, doesn't trust implementer reports
+1. **Carga del Plan:** Lee el plan una vez al principio.
+2. **Texto Completo de la Tarea:** Proporciona descripciones completas de las tareas a los subagentes (no los hace leer archivos).
+3. **Auto-revisión:** Asegura que los subagentes realicen una auto-revisión antes de informar.
+4. **Orden de Revisión:** Ejecuta la revisión de cumplimiento de especificaciones antes que la de calidad del código.
+5. **Bucles de Revisión:** Usa bucles de revisión cuando se encuentran problemas.
+6. **Verificación Independiente:** El revisor de especificaciones lee el código de forma independiente, no confía en los informes del implementador.
 
-### How It Works
+### Cómo funciona
 
-1. **Setup**: Creates a temporary Node.js project with a minimal implementation plan
-2. **Execution**: Runs Claude Code in headless mode with the skill
-3. **Verification**: Parses the session transcript (`.jsonl` file) to verify:
-   - Skill tool was invoked
-   - Subagents were dispatched (Task tool)
-   - TodoWrite was used for tracking
-   - Implementation files were created
-   - Tests pass
-   - Git commits show proper workflow
-4. **Token Analysis**: Shows token usage breakdown by subagent
+1. **Configuración:** Crea un proyecto Node.js temporal con un plan de implementación mínimo.
+2. **Ejecución:** Ejecuta Claude Code en modo headless con la habilidad.
+3. **Verificación:** Analiza la transcripción de la sesión (archivo `.jsonl`) para verificar:
+   - Se invocó la herramienta Skill.
+   - Se despacharon subagentes (herramienta Task).
+   - Se usó TodoWrite para el seguimiento.
+   - Se crearon los archivos de implementación.
+   - Las pruebas pasan.
+   - Los commits de Git muestran el flujo de trabajo adecuado.
+4. **Análisis de Tokens:** Muestra el desglose del uso de tokens por subagente.
 
-### Test Output
+### Salida de la Prueba
 
 ```
 ========================================
- Integration Test: subagent-driven-development
+ Prueba de Integración: subagent-driven-development
 ========================================
 
-Test project: /tmp/tmp.xyz123
+Proyecto de prueba: /tmp/tmp.xyz123
 
-=== Verification Tests ===
+=== Pruebas de Verificación ===
 
-Test 1: Skill tool invoked...
-  [PASS] subagent-driven-development skill was invoked
+Prueba 1: Herramienta Skill invocada...
+  [PASÓ] Se invocó la habilidad subagent-driven-development
 
-Test 2: Subagents dispatched...
-  [PASS] 7 subagents dispatched
+Prueba 2: Subagentes despachados...
+  [PASÓ] 7 subagentes despachados
 
-Test 3: Task tracking...
-  [PASS] TodoWrite used 5 time(s)
+Prueba 3: Seguimiento de tareas...
+  [PASÓ] TodoWrite usado 5 veces
 
-Test 6: Implementation verification...
-  [PASS] src/math.js created
-  [PASS] add function exists
-  [PASS] multiply function exists
-  [PASS] test/math.test.js created
-  [PASS] Tests pass
+Prueba 6: Verificación de la implementación...
+  [PASÓ] src/math.js creado
+  [PASÓ] la función add existe
+  [PASÓ] la función multiply existe
+  [PASÓ] test/math.test.js creado
+  [PASÓ] Las pruebas pasan
 
-Test 7: Git commit history...
-  [PASS] Multiple commits created (3 total)
+Prueba 7: Historial de commits de Git...
+  [PASÓ] Múltiples commits creados (3 en total)
 
-Test 8: No extra features added...
-  [PASS] No extra features added
+Prueba 8: Sin funcionalidades extra añadidas...
+  [PASÓ] No se añadieron funcionalidades extra
 
 =========================================
- Token Usage Analysis
+ Análisis de Uso de Tokens
 =========================================
 
-Usage Breakdown:
+Desglose de Uso:
 ----------------------------------------------------------------------------------------------------
-Agent           Description                          Msgs      Input     Output      Cache     Cost
+Agente           Descripción                          Msgs      Entrada   Salida      Caché     Costo
 ----------------------------------------------------------------------------------------------------
-main            Main session (coordinator)             34         27      3,996  1,213,703 $   4.09
-3380c209        implementing Task 1: Create Add Function     1          2        787     24,989 $   0.09
-34b00fde        implementing Task 2: Create Multiply Function     1          4        644     25,114 $   0.09
-3801a732        reviewing whether an implementation matches...   1          5        703     25,742 $   0.09
-4c142934        doing a final code review...                    1          6        854     25,319 $   0.09
-5f017a42        a code reviewer. Review Task 2...               1          6        504     22,949 $   0.08
-a6b7fbe4        a code reviewer. Review Task 1...               1          6        515     22,534 $   0.08
-f15837c0        reviewing whether an implementation matches...   1          6        416     22,485 $   0.07
+main            Sesión principal (coordinador)         34         27      3,996  1,213,703 $   4.09
+3380c209        implementando Tarea 1: Crear Add         1          2        787     24,989 $   0.09
+34b00fde        implementando Tarea 2: Crear Multiply    1          4        644     25,114 $   0.09
+3801a732        revisando si una implementación...       1          5        703     25,742 $   0.09
+4c142934        haciendo revisión final de código...     1          6        854     25,319 $   0.09
+5f017a42        revisor de código. Revisar Tarea 2...    1          6        504     22,949 $   0.08
+a6b7fbe4        revisor de código. Revisar Tarea 1...    1          6        515     22,534 $   0.08
+f15837c0        revisando si una implementación...       1          6        416     22,485 $   0.07
 ----------------------------------------------------------------------------------------------------
 
-TOTALS:
-  Total messages:         41
-  Input tokens:           62
-  Output tokens:          8,419
-  Cache creation tokens:  132,742
-  Cache read tokens:      1,382,835
+TOTALES:
+  Mensajes totales:         41
+  Tokens de entrada:        62
+  Tokens de salida:         8,419
+  Tokens creación caché:    132,742
+  Tokens lectura caché:     1,382,835
 
-  Total input (incl cache): 1,515,639
-  Total tokens:             1,524,058
+  Total entrada (incl caché): 1,515,639
+  Tokens totales:             1,524,058
 
-  Estimated cost: $4.67
-  (at $3/$15 per M tokens for input/output)
+  Costo estimado: $4.67
+  (a $3/$15 por M tokens para entrada/salida)
 
 ========================================
- Test Summary
+ Resumen de la Prueba
 ========================================
 
-STATUS: PASSED
+ESTADO: PASÓ
 ```
 
-## Token Analysis Tool
+## Herramienta de Análisis de Tokens
 
-### Usage
+### Uso
 
-Analyze token usage from any Claude Code session:
+Analizá el uso de tokens de cualquier sesión de Claude Code:
 
 ```bash
-python3 tests/claude-code/analyze-token-usage.py ~/.claude/projects/<project-dir>/<session-id>.jsonl
+python3 tests/claude-code/analyze-token-usage.py ~/.claude/projects/<directorio-proyecto>/<id-sesion>.jsonl
 ```
 
-### Finding Session Files
+### Encontrar Archivos de Sesión
 
-Session transcripts are stored in `~/.claude/projects/` with the working directory path encoded:
+Las transcripciones de las sesiones se guardan en `~/.claude/projects/` con la ruta del directorio de trabajo codificada:
 
 ```bash
-# Example for /Users/jesse/Documents/GitHub/superpowers/superpowers
+# Ejemplo para /Users/jesse/Documents/GitHub/superpowers/superpowers
 SESSION_DIR="$HOME/.claude/projects/-Users-jesse-Documents-GitHub-superpowers-superpowers"
 
-# Find recent sessions
+# Encontrar sesiones recientes
 ls -lt "$SESSION_DIR"/*.jsonl | head -5
 ```
 
-### What It Shows
+### Qué muestra
 
-- **Main session usage**: Token usage by the coordinator (you or main Claude instance)
-- **Per-subagent breakdown**: Each Task invocation with:
-  - Agent ID
-  - Description (extracted from prompt)
-  - Message count
-  - Input/output tokens
-  - Cache usage
-  - Estimated cost
-- **Totals**: Overall token usage and cost estimate
+- **Uso de la sesión principal:** Uso de tokens por el coordinador (vos o la instancia principal de Claude).
+- **Desglose por subagente:** Cada invocación de Task con:
+  - ID del agente.
+  - Descripción (extraída del prompt).
+  - Conteo de mensajes.
+  - Tokens de entrada/salida.
+  - Uso de caché.
+  - Costo estimado.
+- **Totales:** Uso general de tokens y estimación de costo total.
 
-### Understanding the Output
+### Comprender la Salida
 
-- **High cache reads**: Good - means prompt caching is working
-- **High input tokens on main**: Expected - coordinator has full context
-- **Similar costs per subagent**: Expected - each gets similar task complexity
-- **Cost per task**: Typical range is $0.05-$0.15 per subagent depending on task
+- **Lecturas de caché altas:** Bueno, significa que el almacenamiento en caché de prompts está funcionando.
+- **Tokens de entrada altos en main:** Esperable, el coordinador tiene todo el contexto.
+- **Costos similares por subagente:** Esperable, cada uno recibe una complejidad de tarea similar.
+- **Costo por tarea:** El rango típico es de $0.05 a $0.15 por subagente, dependiendo de la tarea.
 
-## Troubleshooting
+## Solución de Problemas
 
-### Skills Not Loading
+### Habilidades no cargan
 
-**Problem**: Skill not found when running headless tests
+**Problema:** No se encuentra la habilidad al ejecutar pruebas headless.
 
-**Solutions**:
-1. Ensure you're running FROM the superpowers directory: `cd /path/to/superpowers && tests/...`
-2. Check `~/.claude/settings.json` has `"superpowers@superpowers-dev": true` in `enabledPlugins`
-3. Verify skill exists in `skills/` directory
+**Soluciones:**
+1. Asegurate de estar ejecutando DESDE el directorio de superpowers: `cd /ruta/a/superpowers && tests/...`
+2. Verificá que `~/.claude/settings.json` tenga `"superpowers@superpowers-dev": true` en `enabledPlugins`.
+3. Verificá que la habilidad exista en el directorio `skills/`.
 
-### Permission Errors
+### Errores de Permisos
 
-**Problem**: Claude blocked from writing files or accessing directories
+**Problema:** Claude tiene bloqueada la escritura de archivos o el acceso a directorios.
 
-**Solutions**:
-1. Use `--permission-mode bypassPermissions` flag
-2. Use `--add-dir /path/to/temp/dir` to grant access to test directories
-3. Check file permissions on test directories
+**Soluciones:**
+1. Usá la bandera `--permission-mode bypassPermissions`.
+2. Usá `--add-dir /ruta/al/directorio/temporal` para otorgar acceso a los directorios de prueba.
+3. Verificá los permisos de archivos en los directorios de prueba.
 
-### Test Timeouts
+### Tiempos de Espera Agotados (Timeouts)
 
-**Problem**: Test takes too long and times out
+**Problema:** La prueba tarda demasiado y se agota el tiempo.
 
-**Solutions**:
-1. Increase timeout: `timeout 1800 claude ...` (30 minutes)
-2. Check for infinite loops in skill logic
-3. Review subagent task complexity
+**Soluciones:**
+1. Aumentá el tiempo de espera: `timeout 1800 claude ...` (30 minutos).
+2. Buscá bucles infinitos en la lógica de la habilidad.
+3. Revisá la complejidad de las tareas de los subagentes.
 
-### Session File Not Found
+### Archivo de Sesión No Encontrado
 
-**Problem**: Can't find session transcript after test run
+**Problema:** No se encuentra la transcripción de la sesión tras ejecutar la prueba.
 
-**Solutions**:
-1. Check the correct project directory in `~/.claude/projects/`
-2. Use `find ~/.claude/projects -name "*.jsonl" -mmin -60` to find recent sessions
-3. Verify test actually ran (check for errors in test output)
+**Soluciones:**
+1. Verificá el directorio de proyecto correcto en `~/.claude/projects/`.
+2. Usá `find ~/.claude/projects -name "*.jsonl" -mmin -60` para encontrar sesiones recientes.
+3. Verificá que la prueba realmente se haya ejecutado (revisá errores en la salida de la prueba).
 
-## Writing New Integration Tests
+## Escribir Nuevas Pruebas de Integración
 
-### Template
+### Plantilla
 
 ```bash
 #!/usr/bin/env bash
@@ -224,49 +224,49 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$SCRIPT_DIR/test-helpers.sh"
 
-# Create test project
+# Crear proyecto de prueba
 TEST_PROJECT=$(create_test_project)
 trap "cleanup_test_project $TEST_PROJECT" EXIT
 
-# Set up test files...
+# Configurar archivos de prueba...
 cd "$TEST_PROJECT"
 
-# Run Claude with skill
-PROMPT="Your test prompt here"
+# Ejecutar Claude con la habilidad
+PROMPT="Tu prompt de prueba acá"
 cd "$SCRIPT_DIR/../.." && timeout 1800 claude -p "$PROMPT" \
   --allowed-tools=all \
   --add-dir "$TEST_PROJECT" \
   --permission-mode bypassPermissions \
   2>&1 | tee output.txt
 
-# Find and analyze session
+# Encontrar y analizar la sesión
 WORKING_DIR_ESCAPED=$(echo "$SCRIPT_DIR/../.." | sed 's/\\//-/g' | sed 's/^-//')
 SESSION_DIR="$HOME/.claude/projects/$WORKING_DIR_ESCAPED"
 SESSION_FILE=$(find "$SESSION_DIR" -name "*.jsonl" -type f -mmin -60 | sort -r | head -1)
 
-# Verify behavior by parsing session transcript
-if grep -q '"name":"Skill".*"skill":"your-skill-name"' "$SESSION_FILE"; then
-    echo "[PASS] Skill was invoked"
+# Verificar el comportamiento analizando la transcripción de la sesión
+if grep -q '"name":"Skill".*"skill":"nombre-de-tu-habilidad"' "$SESSION_FILE"; then
+    echo "[PASÓ] La habilidad fue invocada"
 fi
 
-# Show token analysis
+# Mostrar análisis de tokens
 python3 "$SCRIPT_DIR/analyze-token-usage.py" "$SESSION_FILE"
 ```
 
-### Best Practices
+### Mejores Prácticas
 
-1. **Always cleanup**: Use trap to cleanup temp directories
-2. **Parse transcripts**: Don't grep user-facing output - parse the `.jsonl` session file
-3. **Grant permissions**: Use `--permission-mode bypassPermissions` and `--add-dir`
-4. **Run from plugin dir**: Skills only load when running from the superpowers directory
-5. **Show token usage**: Always include token analysis for cost visibility
-6. **Test real behavior**: Verify actual files created, tests passing, commits made
+1. **Limpiar siempre:** Usá `trap` para limpiar los directorios temporales.
+2. **Analizar transcripciones:** No hagas grep de la salida orientada al usuario; analizá el archivo de sesión `.jsonl`.
+3. **Otorgar permisos:** Usá `--permission-mode bypassPermissions` y `--add-dir`.
+4. **Ejecutar desde el directorio del plugin:** Las habilidades solo cargan cuando se ejecuta desde el directorio de superpowers.
+5. **Mostrar uso de tokens:** Incluí siempre el análisis de tokens para visibilidad de costos.
+6. **Probar comportamiento real:** Verificá que se creen archivos reales, que las pruebas pasen y que se realicen los commits.
 
-## Session Transcript Format
+## Formato de la Transcripción de la Sesión
 
-Session transcripts are JSONL (JSON Lines) files where each line is a JSON object representing a message or tool result.
+Las transcripciones de sesión son archivos JSONL (JSON Lines) donde cada línea es un objeto JSON que representa un mensaje o el resultado de una herramienta.
 
-### Key Fields
+### Campos Clave
 
 ```json
 {
@@ -282,7 +282,7 @@ Session transcripts are JSONL (JSON Lines) files where each line is a JSON objec
 }
 ```
 
-### Tool Results
+### Resultados de Herramientas
 
 ```json
 {
@@ -294,10 +294,10 @@ Session transcripts are JSONL (JSON Lines) files where each line is a JSON objec
       "output_tokens": 787,
       "cache_read_input_tokens": 24989
     },
-    "prompt": "You are implementing Task 1...",
+    "prompt": "Estás implementando la Tarea 1...",
     "content": [{"type": "text", "text": "..."}]
   }
 }
 ```
 
-The `agentId` field links to subagent sessions, and the `usage` field contains token usage for that specific subagent invocation.
+El campo `agentId` enlaza con las sesiones de los subagentes, y el campo `usage` contiene el uso de tokens para esa invocación específica del subagente.

@@ -1,93 +1,93 @@
-# Testing Anti-Patterns
+# Anti-patrones de Prueba
 
-**Load this reference when:** writing or changing tests, adding mocks, or tempted to add test-only methods to production code.
+**Cargá esta referencia cuando:** estés escribiendo o cambiando pruebas, añadiendo mocks, o tengas la tentación de añadir métodos exclusivos para pruebas en el código de producción.
 
-## Overview
+## Resumen
 
-Tests must verify real behavior, not mock behavior. Mocks are a means to isolate, not the thing being tested.
+Las pruebas deben verificar el comportamiento real, no el comportamiento de los mocks. Los mocks son un medio para aislar, no el objeto de la prueba.
 
-**Core principle:** Test what the code does, not what the mocks do.
+**Principio fundamental:** Probá lo que hace el código, no lo que hacen los mocks.
 
-**Following strict TDD prevents these anti-patterns.**
+**Seguir un TDD estricto previene estos anti-patrones.**
 
-## The Iron Laws
+## Las Leyes de Hierro
 
 ```
-1. NEVER test mock behavior
-2. NEVER add test-only methods to production classes
-3. NEVER mock without understanding dependencies
+1. NUNCA pruebes el comportamiento de un mock.
+2. NUNCA añadas métodos exclusivos para pruebas a las clases de producción.
+3. NUNCA uses mocks sin entender las dependencias.
 ```
 
-## Anti-Pattern 1: Testing Mock Behavior
+## Anti-patrón 1: Probar el Comportamiento del Mock
 
-**The violation:**
+**La violación:**
 ```typescript
-// ❌ BAD: Testing that the mock exists
+// ❌ MAL: Probando que el mock existe
 test('renders sidebar', () => {
   render(<Page />);
   expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
 });
 ```
 
-**Why this is wrong:**
-- You're verifying the mock works, not that the component works
-- Test passes when mock is present, fails when it's not
-- Tells you nothing about real behavior
+**Por qué está mal:**
+- Estás verificando que el mock funciona, no que el componente funciona.
+- La prueba pasa cuando el mock está presente y falla cuando no lo está.
+- No te dice nada sobre el comportamiento real.
 
-**your human partner's correction:** "Are we testing the behavior of a mock?"
+**La corrección de tu socio humano:** "¿Estamos probando el comportamiento de un mock?"
 
-**The fix:**
+**La solución:**
 ```typescript
-// ✅ GOOD: Test real component or don't mock it
+// ✅ BIEN: Probar el componente real o no usar un mock
 test('renders sidebar', () => {
-  render(<Page />);  // Don't mock sidebar
+  render(<Page />);  // No simular el sidebar
   expect(screen.getByRole('navigation')).toBeInTheDocument();
 });
 
-// OR if sidebar must be mocked for isolation:
-// Don't assert on the mock - test Page's behavior with sidebar present
+// O, si el sidebar debe simularse por aislamiento:
+// No hagas aserciones sobre el mock; probá el comportamiento de Page con el sidebar presente.
 ```
 
-### Gate Function
+### Función de Guardia (Gate Function)
 
 ```
-BEFORE asserting on any mock element:
-  Ask: "Am I testing real component behavior or just mock existence?"
+ANTES de hacer una aserción sobre cualquier elemento de un mock:
+  Preguntá: "¿Estoy probando el comportamiento real del componente o solo la existencia del mock?"
 
-  IF testing mock existence:
-    STOP - Delete the assertion or unmock the component
+  SI estás probando la existencia del mock:
+    DETENETE: Eliminá la aserción o dejá de simular el componente.
 
-  Test real behavior instead
+  Probá el comportamiento real en su lugar.
 ```
 
-## Anti-Pattern 2: Test-Only Methods in Production
+## Anti-patrón 2: Métodos Exclusivos para Pruebas en Producción
 
-**The violation:**
+**La violación:**
 ```typescript
-// ❌ BAD: destroy() only used in tests
+// ❌ MAL: destroy() solo se usa en las pruebas
 class Session {
-  async destroy() {  // Looks like production API!
+  async destroy() {  // ¡Parece un API de producción!
     await this._workspaceManager?.destroyWorkspace(this.id);
-    // ... cleanup
+    // ... limpieza
   }
 }
 
-// In tests
+// En las pruebas
 afterEach(() => session.destroy());
 ```
 
-**Why this is wrong:**
-- Production class polluted with test-only code
-- Dangerous if accidentally called in production
-- Violates YAGNI and separation of concerns
-- Confuses object lifecycle with entity lifecycle
+**Por qué está mal:**
+- Clase de producción contaminada con código exclusivo para pruebas.
+- Peligroso si se llama accidentalmente en producción.
+- Viola YAGNI y la separación de incumbencias.
+- Confunde el ciclo de vida del objeto con el ciclo de vida de la entidad.
 
-**The fix:**
+**La solución:**
 ```typescript
-// ✅ GOOD: Test utilities handle test cleanup
-// Session has no destroy() - it's stateless in production
+// ✅ BIEN: Las utilidades de prueba manejan la limpieza de las pruebas
+// Session no tiene destroy(); es stateless en producción.
 
-// In test-utils/
+// En test-utils/
 export async function cleanupSession(session: Session) {
   const workspace = session.getWorkspaceInfo();
   if (workspace) {
@@ -95,205 +95,205 @@ export async function cleanupSession(session: Session) {
   }
 }
 
-// In tests
+// En las pruebas
 afterEach(() => cleanupSession(session));
 ```
 
-### Gate Function
+### Función de Guardia (Gate Function)
 
 ```
-BEFORE adding any method to production class:
-  Ask: "Is this only used by tests?"
+ANTES de añadir cualquier método a una clase de producción:
+  Preguntá: "¿Esto solo lo usan las pruebas?"
 
-  IF yes:
-    STOP - Don't add it
-    Put it in test utilities instead
+  SI la respuesta es sí:
+    DETENETE: No lo añadas.
+    Ponelo en las utilidades de prueba en su lugar.
 
-  Ask: "Does this class own this resource's lifecycle?"
+  Preguntá: "¿Esta clase es dueña del ciclo de vida de este recurso?"
 
-  IF no:
-    STOP - Wrong class for this method
+  SI la respuesta es no:
+    DETENETE: Esta no es la clase correcta para este método.
 ```
 
-## Anti-Pattern 3: Mocking Without Understanding
+## Anti-patrón 3: Simular (Mocking) sin Entender
 
-**The violation:**
+**La violación:**
 ```typescript
-// ❌ BAD: Mock breaks test logic
+// ❌ MAL: El mock rompe la lógica de la prueba
 test('detects duplicate server', () => {
-  // Mock prevents config write that test depends on!
+  // ¡El mock previene la escritura de la configuración de la que depende la prueba!
   vi.mock('ToolCatalog', () => ({
     discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
   }));
 
   await addServer(config);
-  await addServer(config);  // Should throw - but won't!
+  await addServer(config);  // Debería lanzar un error, ¡pero no lo hará!
 });
 ```
 
-**Why this is wrong:**
-- Mocked method had side effect test depended on (writing config)
-- Over-mocking to "be safe" breaks actual behavior
-- Test passes for wrong reason or fails mysteriously
+**Por qué está mal:**
+- El método simulado tenía un efecto secundario del que dependía la prueba (escribir la configuración).
+- Simular en exceso para "estar seguro" rompe el comportamiento real.
+- La prueba pasa por la razón equivocada o falla misteriosamente.
 
-**The fix:**
+**La solución:**
 ```typescript
-// ✅ GOOD: Mock at correct level
+// ✅ BIEN: Simular al nivel correcto
 test('detects duplicate server', () => {
-  // Mock the slow part, preserve behavior test needs
-  vi.mock('MCPServerManager'); // Just mock slow server startup
+  // Simulá la parte lenta, preservá el comportamiento que la prueba necesita
+  vi.mock('MCPServerManager'); // Solo simulá el inicio lento del servidor
 
-  await addServer(config);  // Config written
-  await addServer(config);  // Duplicate detected ✓
+  await addServer(config);  // Configuración escrita
+  await addServer(config);  // Duplicado detectado ✓
 });
 ```
 
-### Gate Function
+### Función de Guardia (Gate Function)
 
 ```
-BEFORE mocking any method:
-  STOP - Don't mock yet
+ANTES de simular cualquier método:
+  DETENETE: No lo simules todavía.
 
-  1. Ask: "What side effects does the real method have?"
-  2. Ask: "Does this test depend on any of those side effects?"
-  3. Ask: "Do I fully understand what this test needs?"
+  1. Preguntá: "¿Qué efectos secundarios tiene el método real?"
+  2. Preguntá: "¿Depende esta prueba de alguno de esos efectos secundarios?"
+  3. Preguntá: "¿Entiendo completamente lo que necesita esta prueba?"
 
-  IF depends on side effects:
-    Mock at lower level (the actual slow/external operation)
-    OR use test doubles that preserve necessary behavior
-    NOT the high-level method the test depends on
+  SI depende de efectos secundarios:
+    Simulá a un nivel inferior (la operación real lenta/externa).
+    O usá dobles de prueba que preserven el comportamiento necesario.
+    NO el método de alto nivel del que depende la prueba.
 
-  IF unsure what test depends on:
-    Run test with real implementation FIRST
-    Observe what actually needs to happen
-    THEN add minimal mocking at the right level
+  SI no estás seguro de qué depende la prueba:
+    Ejecutá la prueba con la implementación real PRIMERO.
+    Observá qué es lo que realmente necesita suceder.
+    LUEGO añadí una simulación mínima al nivel adecuado.
 
-  Red flags:
-    - "I'll mock this to be safe"
-    - "This might be slow, better mock it"
-    - Mocking without understanding the dependency chain
+  Señales de alerta:
+    - "Lo voy a simular para estar seguro".
+    - "Esto podría ser lento, mejor lo simulo".
+    - Simular sin entender la cadena de dependencias.
 ```
 
-## Anti-Pattern 4: Incomplete Mocks
+## Anti-patrón 4: Mocks Incompletos
 
-**The violation:**
+**La violación:**
 ```typescript
-// ❌ BAD: Partial mock - only fields you think you need
+// ❌ MAL: Mock parcial, solo los campos que creés que necesitás
 const mockResponse = {
   status: 'success',
   data: { userId: '123', name: 'Alice' }
-  // Missing: metadata that downstream code uses
+  // Faltan: metadatos que el código de más adelante usa
 };
 
-// Later: breaks when code accesses response.metadata.requestId
+// Más tarde: falla cuando el código accede a response.metadata.requestId
 ```
 
-**Why this is wrong:**
-- **Partial mocks hide structural assumptions** - You only mocked fields you know about
-- **Downstream code may depend on fields you didn't include** - Silent failures
-- **Tests pass but integration fails** - Mock incomplete, real API complete
-- **False confidence** - Test proves nothing about real behavior
+**Por qué está mal:**
+- **Los mocks parciales ocultan suposiciones estructurales:** solo incluiste los campos que conocés.
+- **El código posterior puede depender de campos que no incluiste:** fallas silenciosas.
+- **Las pruebas pasan pero la integración falla:** el mock es incompleto, el API real es completo.
+- **Falsa confianza:** la prueba no demuestra nada sobre el comportamiento real.
 
-**The Iron Rule:** Mock the COMPLETE data structure as it exists in reality, not just fields your immediate test uses.
+**La Ley de Hierro:** Simulá la estructura de datos COMPLETA tal como existe en la realidad, no solo los campos que usa tu prueba inmediata.
 
-**The fix:**
+**La solución:**
 ```typescript
-// ✅ GOOD: Mirror real API completeness
+// ✅ BIEN: Reflejar la integridad del API real
 const mockResponse = {
   status: 'success',
   data: { userId: '123', name: 'Alice' },
   metadata: { requestId: 'req-789', timestamp: 1234567890 }
-  // All fields real API returns
+  // Todos los campos que retorna el API real
 };
 ```
 
-### Gate Function
+### Función de Guardia (Gate Function)
 
 ```
-BEFORE creating mock responses:
-  Check: "What fields does the real API response contain?"
+ANTES de crear respuestas simuladas (mocks):
+  Comprobá: "¿Qué campos contiene la respuesta real del API?"
 
-  Actions:
-    1. Examine actual API response from docs/examples
-    2. Include ALL fields system might consume downstream
-    3. Verify mock matches real response schema completely
+  Acciones:
+    1. Examiná la respuesta real del API a partir de la documentación o ejemplos.
+    2. Incluí TODOS los campos que el sistema podría consumir más adelante.
+    3. Verificá que el mock coincida completamente con el esquema de la respuesta real.
 
-  Critical:
-    If you're creating a mock, you must understand the ENTIRE structure
-    Partial mocks fail silently when code depends on omitted fields
+  Crítico:
+    Si estás creando un mock, debés entender la estructura COMPLETA.
+    Los mocks parciales fallan silenciosamente cuando el código depende de campos omitidos.
 
-  If uncertain: Include all documented fields
+  Si tenés dudas: Incluí todos los campos documentados.
 ```
 
-## Anti-Pattern 5: Integration Tests as Afterthought
+## Anti-patrón 5: Las Pruebas de Integración como Pensamiento de Último Momento
 
-**The violation:**
+**La violación:**
 ```
-✅ Implementation complete
-❌ No tests written
-"Ready for testing"
-```
-
-**Why this is wrong:**
-- Testing is part of implementation, not optional follow-up
-- TDD would have caught this
-- Can't claim complete without tests
-
-**The fix:**
-```
-TDD cycle:
-1. Write failing test
-2. Implement to pass
-3. Refactor
-4. THEN claim complete
+✅ Implementación terminada
+❌ No se escribieron pruebas
+"Listo para probar"
 ```
 
-## When Mocks Become Too Complex
+**Por qué está mal:**
+- Probar es parte de la implementación, no un seguimiento opcional.
+- El TDD habría evitado esto.
+- No se puede decir que está terminado sin las pruebas.
 
-**Warning signs:**
-- Mock setup longer than test logic
-- Mocking everything to make test pass
-- Mocks missing methods real components have
-- Test breaks when mock changes
+**La solución:**
+```
+Ciclo TDD:
+1. Escribir la prueba que falla.
+2. Implementar para que pase.
+3. Refaccionar.
+4. RECIÉN AHÍ decir que está terminado.
+```
 
-**your human partner's question:** "Do we need to be using a mock here?"
+## Cuando los Mocks se vuelven demasiado complejos
 
-**Consider:** Integration tests with real components often simpler than complex mocks
+**Señales de advertencia:**
+- La configuración del mock es más larga que la lógica de la prueba.
+- Simular todo para que la prueba pase.
+- Mocks a los que les faltan métodos que los componentes reales sí tienen.
+- La prueba se rompe cuando el mock cambia.
 
-## TDD Prevents These Anti-Patterns
+**La pregunta de tu socio humano:** "¿Necesitamos estar usando un mock acá?"
 
-**Why TDD helps:**
-1. **Write test first** → Forces you to think about what you're actually testing
-2. **Watch it fail** → Confirms test tests real behavior, not mocks
-3. **Minimal implementation** → No test-only methods creep in
-4. **Real dependencies** → You see what the test actually needs before mocking
+**Considerá:** Las pruebas de integración con componentes reales suelen ser más sencillas que los mocks complejos.
 
-**If you're testing mock behavior, you violated TDD** - you added mocks without watching test fail against real code first.
+## El TDD previene estos anti-patrones
 
-## Quick Reference
+**Por qué ayuda el TDD:**
+1. **Escribir la prueba primero:** te obliga a pensar en qué estás probando realmente.
+2. **Verla fallar:** confirma que la prueba evalúa el comportamiento real, no los mocks.
+3. **Implementación mínima:** evita que se infiltren métodos exclusivos para pruebas.
+4. **Dependencias reales:** ves lo que la prueba realmente necesita antes de simular.
 
-| Anti-Pattern | Fix |
+**Si estás probando el comportamiento de un mock, violaste el TDD:** añadiste mocks sin ver fallar la prueba contra el código real primero.
+
+## Referencia Rápida
+
+| Anti-patrón | Solución |
 |--------------|-----|
-| Assert on mock elements | Test real component or unmock it |
-| Test-only methods in production | Move to test utilities |
-| Mock without understanding | Understand dependencies first, mock minimally |
-| Incomplete mocks | Mirror real API completely |
-| Tests as afterthought | TDD - tests first |
-| Over-complex mocks | Consider integration tests |
+| Aserción sobre elementos del mock | Probar el componente real o dejar de simularlo. |
+| Métodos exclusivos para pruebas en producción | Mover a las utilidades de prueba. |
+| Simular sin entender | Entender primero las dependencias, simular mínimamente. |
+| Mocks incompletos | Reflejar el API real por completo. |
+| Pruebas como pensamiento posterior | TDD: las pruebas primero. |
+| Mocks ultra complejos | Considerar pruebas de integración. |
 
-## Red Flags
+## Señales de Alerta (Red Flags)
 
-- Assertion checks for `*-mock` test IDs
-- Methods only called in test files
-- Mock setup is >50% of test
-- Test fails when you remove mock
-- Can't explain why mock is needed
-- Mocking "just to be safe"
+- Aserciones que buscan IDs de prueba `*-mock`.
+- Métodos que solo se llaman en los archivos de prueba.
+- La configuración del mock representa más del 50% de la prueba.
+- La prueba falla cuando eliminás el mock.
+- No podés explicar por qué es necesario el mock.
+- Simular "solo para estar seguro".
 
-## The Bottom Line
+## Conclusión
 
-**Mocks are tools to isolate, not things to test.**
+**Los mocks son herramientas para aislar, no objetos para probar.**
 
-If TDD reveals you're testing mock behavior, you've gone wrong.
+Si el TDD revela que estás probando el comportamiento de un mock, vas por mal camino.
 
-Fix: Test real behavior or question why you're mocking at all.
+Solución: Probá el comportamiento real o cuestioná por qué estás simulando algo en primer lugar.
