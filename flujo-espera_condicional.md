@@ -1,63 +1,63 @@
-# Condition-Based Waiting
+# Espera Basada en Condiciones
 
-## Overview
+## Resumen
 
-Flaky tests often guess at timing with arbitrary delays. This creates race conditions where tests pass on fast machines but fail under load or in CI.
+Las pruebas inestables (flaky) a menudo intentan adivinar el tiempo con retrasos arbitrarios. Esto crea condiciones de carrera donde las pruebas pasan en máquinas rápidas pero fallan bajo carga o en CI.
 
-**Core principle:** Wait for the actual condition you care about, not a guess about how long it takes.
+**Principio fundamental:** Esperá por la condición real que te importa, no adivines cuánto tiempo toma.
 
-## When to Use
+## Cuándo Usar
 
 ```dot
-digraph when_to_use {
-    "Test uses setTimeout/sleep?" [shape=diamond];
-    "Testing timing behavior?" [shape=diamond];
-    "Document WHY timeout needed" [shape=box];
-    "Use condition-based waiting" [shape=box];
+digraph cuando_usar {
+    "¿La prueba usa setTimeout/sleep?" [shape=diamond];
+    "¿Probando comportamiento de temporización?" [shape=diamond];
+    "Documentar POR QUÉ se necesita el tiempo de espera" [shape=box];
+    "Usar espera basada en condiciones" [shape=box];
 
-    "Test uses setTimeout/sleep?" -> "Testing timing behavior?" [label="yes"];
-    "Testing timing behavior?" -> "Document WHY timeout needed" [label="yes"];
-    "Testing timing behavior?" -> "Use condition-based waiting" [label="no"];
+    "¿La prueba usa setTimeout/sleep?" -> "¿Probando comportamiento de temporización?" [label="sí"];
+    "¿Probando comportamiento de temporización?" -> "Documentar POR QUÉ se necesita el tiempo de espera" [label="sí"];
+    "¿Probando comportamiento de temporización?" -> "Usar espera basada en condiciones" [label="no"];
 }
 ```
 
-**Use when:**
-- Tests have arbitrary delays (`setTimeout`, `sleep`, `time.sleep()`)
-- Tests are flaky (pass sometimes, fail under load)
-- Tests timeout when run in parallel
-- Waiting for async operations to complete
+**Usar cuando:**
+- Las pruebas tienen retrasos arbitrarios (`setTimeout`, `sleep`, `time.sleep()`).
+- Las pruebas son inestables (pasan a veces, fallan bajo carga).
+- Las pruebas fallan por tiempo de espera al ejecutarse en paralelo.
+- Estás esperando a que se completen operaciones asíncronas.
 
-**Don't use when:**
-- Testing actual timing behavior (debounce, throttle intervals)
-- Always document WHY if using arbitrary timeout
+**No usar cuando:**
+- Probás el comportamiento real de temporización (intervalos de debounce o throttle).
+- Siempre documentá el POR QUÉ si usás un tiempo de espera arbitrario.
 
-## Core Pattern
+## Patrón Principal
 
 ```typescript
-// ❌ BEFORE: Guessing at timing
+// ❌ ANTES: Adivinando el tiempo
 await new Promise(r => setTimeout(r, 50));
 const result = getResult();
 expect(result).toBeDefined();
 
-// ✅ AFTER: Waiting for condition
+// ✅ DESPUÉS: Esperando por la condición
 await waitFor(() => getResult() !== undefined);
 const result = getResult();
 expect(result).toBeDefined();
 ```
 
-## Quick Patterns
+## Patrones Rápidos
 
-| Scenario | Pattern |
+| Escenario | Patrón |
 |----------|---------|
-| Wait for event | `waitFor(() => events.find(e => e.type === 'DONE'))` |
-| Wait for state | `waitFor(() => machine.state === 'ready')` |
-| Wait for count | `waitFor(() => items.length >= 5)` |
-| Wait for file | `waitFor(() => fs.existsSync(path))` |
-| Complex condition | `waitFor(() => obj.ready && obj.value > 10)` |
+| Esperar por evento | `waitFor(() => events.find(e => e.type === 'DONE'))` |
+| Esperar por estado | `waitFor(() => machine.state === 'ready')` |
+| Esperar por conteo | `waitFor(() => items.length >= 5)` |
+| Esperar por archivo | `waitFor(() => fs.existsSync(path))` |
+| Condición compleja | `waitFor(() => obj.ready && obj.value > 10)` |
 
-## Implementation
+## Implementación
 
-Generic polling function:
+Función de sondeo (polling) genérica:
 ```typescript
 async function waitFor<T>(
   condition: () => T | undefined | null | false,
@@ -71,45 +71,45 @@ async function waitFor<T>(
     if (result) return result;
 
     if (Date.now() - startTime > timeoutMs) {
-      throw new Error(`Timeout waiting for ${description} after ${timeoutMs}ms`);
+      throw new Error(`Tiempo de espera agotado esperando por ${description} después de ${timeoutMs}ms`);
     }
 
-    await new Promise(r => setTimeout(r, 10)); // Poll every 10ms
+    await new Promise(r => setTimeout(r, 10)); // Sondea cada 10ms
   }
 }
 ```
 
-See `condition-based-waiting-example.ts` in this directory for complete implementation with domain-specific helpers (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) from actual debugging session.
+Consultá `condition-based-waiting-example.ts` en este directorio para una implementación completa con ayudantes específicos de dominio (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) de una sesión de depuración real.
 
-## Common Mistakes
+## Errores Comunes
 
-**❌ Polling too fast:** `setTimeout(check, 1)` - wastes CPU
-**✅ Fix:** Poll every 10ms
+**❌ Sondear demasiado rápido:** `setTimeout(check, 1)` - desperdicia CPU.
+**✅ Solución:** Sondear cada 10ms.
 
-**❌ No timeout:** Loop forever if condition never met
-**✅ Fix:** Always include timeout with clear error
+**❌ Sin tiempo de espera:** Bucle infinito si la condición nunca se cumple.
+**✅ Solución:** Siempre incluir un tiempo de espera con un error claro.
 
-**❌ Stale data:** Cache state before loop
-**✅ Fix:** Call getter inside loop for fresh data
+**❌ Datos obsoletos:** Cachear el estado antes del bucle.
+**✅ Solución:** Llamar al getter dentro del bucle para obtener datos frescos.
 
-## When Arbitrary Timeout IS Correct
+## Cuándo un tiempo de espera arbitrario ES correcto
 
 ```typescript
-// Tool ticks every 100ms - need 2 ticks to verify partial output
-await waitForEvent(manager, 'TOOL_STARTED'); // First: wait for condition
-await new Promise(r => setTimeout(r, 200));   // Then: wait for timed behavior
-// 200ms = 2 ticks at 100ms intervals - documented and justified
+// La herramienta marca cada 100ms - necesitamos 2 marcas para verificar la salida parcial
+await waitForEvent(manager, 'TOOL_STARTED'); // Primero: esperar por la condición
+await new Promise(r => setTimeout(r, 200));   // Luego: esperar por el comportamiento temporizado
+// 200ms = 2 marcas a intervalos de 100ms - documentado y justificado
 ```
 
-**Requirements:**
-1. First wait for triggering condition
-2. Based on known timing (not guessing)
-3. Comment explaining WHY
+**Requisitos:**
+1. Primero esperar por la condición disparadora.
+2. Basado en una temporización conocida (sin adivinar).
+3. Comentario explicando el POR QUÉ.
 
-## Real-World Impact
+## Impacto en el Mundo Real
 
-From debugging session (2025-10-03):
-- Fixed 15 flaky tests across 3 files
-- Pass rate: 60% → 100%
-- Execution time: 40% faster
-- No more race conditions
+De una sesión de depuración (03-10-2025):
+- Se arreglaron 15 pruebas inestables en 3 archivos.
+- Tasa de aprobación: 60% → 100%.
+- Tiempo de ejecución: 40% más rápido.
+- No más condiciones de carrera.

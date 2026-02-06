@@ -1,74 +1,74 @@
-# Root Cause Tracing
+# Rastreo de Causa Raíz
 
-## Overview
+## Resumen
 
-Bugs often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.
+Los errores a menudo se manifiestan profundamente en la pila de llamadas (git init en el directorio equivocado, archivo creado en la ubicación incorrecta, base de datos abierta con la ruta errónea). Tu instinto es arreglar donde aparece el error, pero eso es tratar un síntoma.
 
-**Core principle:** Trace backward through the call chain until you find the original trigger, then fix at the source.
+**Principio fundamental:** Rastrea hacia atrás a través de la cadena de llamadas hasta encontrar el disparador original, luego arregla en la fuente.
 
-## When to Use
+## Cuándo Usar
 
 ```dot
-digraph when_to_use {
-    "Bug appears deep in stack?" [shape=diamond];
-    "Can trace backwards?" [shape=diamond];
-    "Fix at symptom point" [shape=box];
-    "Trace to original trigger" [shape=box];
-    "BETTER: Also add defense-in-depth" [shape=box];
+digraph cuando_usar {
+    "¿El error aparece profundo en la pila?" [shape=diamond];
+    "¿Se puede rastrear hacia atrás?" [shape=diamond];
+    "Arreglar en el punto del síntoma" [shape=box];
+    "Rastrear hasta el disparador original" [shape=box];
+    "MEJOR: También añadir defensa en profundidad" [shape=box];
 
-    "Bug appears deep in stack?" -> "Can trace backwards?" [label="yes"];
-    "Can trace backwards?" -> "Trace to original trigger" [label="yes"];
-    "Can trace backwards?" -> "Fix at symptom point" [label="no - dead end"];
-    "Trace to original trigger" -> "BETTER: Also add defense-in-depth";
+    "¿El error aparece profundo en la pila?" -> "¿Se puede rastrear hacia atrás?" [label="sí"];
+    "¿Se puede rastrear hacia atrás?" -> "Rastrear hasta el disparador original" [label="sí"];
+    "¿Se puede rastrear hacia atrás?" -> "Arreglar en el punto del síntoma" [label="no - callejón sin salida"];
+    "Rastrear hasta el disparador original" -> "MEJOR: También añadir defensa en profundidad";
 }
 ```
 
-**Use when:**
-- Error happens deep in execution (not at entry point)
-- Stack trace shows long call chain
-- Unclear where invalid data originated
-- Need to find which test/code triggers the problem
+**Usar cuando:**
+- El error ocurre profundo en la ejecución (no en el punto de entrada).
+- La traza de la pila (stack trace) muestra una cadena de llamadas larga.
+- No está claro dónde se originaron los datos inválidos.
+- Necesitás encontrar qué prueba o código dispara el problema.
 
-## The Tracing Process
+## El Proceso de Rastreo
 
-### 1. Observe the Symptom
+### 1. Observar el Síntoma
 ```
 Error: git init failed in /Users/jesse/project/packages/core
 ```
 
-### 2. Find Immediate Cause
-**What code directly causes this?**
+### 2. Encontrar la Causa Inmediata
+**¿Qué código causa esto directamente?**
 ```typescript
 await execFileAsync('git', ['init'], { cwd: projectDir });
 ```
 
-### 3. Ask: What Called This?
+### 3. Preguntar: ¿Qué llamó a esto?
 ```typescript
 WorktreeManager.createSessionWorktree(projectDir, sessionId)
-  → called by Session.initializeWorkspace()
-  → called by Session.create()
-  → called by test at Project.create()
+  → llamado por Session.initializeWorkspace()
+  → llamado por Session.create()
+  → llamado por la prueba en Project.create()
 ```
 
-### 4. Keep Tracing Up
-**What value was passed?**
-- `projectDir = ''` (empty string!)
-- Empty string as `cwd` resolves to `process.cwd()`
-- That's the source code directory!
+### 4. Seguir Rastreando hacia Arriba
+**¿Qué valor se pasó?**
+- `projectDir = ''` (¡cadena vacía!)
+- Una cadena vacía como `cwd` se resuelve como `process.cwd()`.
+- ¡Ese es el directorio del código fuente!
 
-### 5. Find Original Trigger
-**Where did empty string come from?**
+### 5. Encontrar el Disparador Original
+**¿De dónde vino la cadena vacía?**
 ```typescript
-const context = setupCoreTest(); // Returns { tempDir: '' }
-Project.create('name', context.tempDir); // Accessed before beforeEach!
+const context = setupCoreTest(); // Retorna { tempDir: '' }
+Project.create('name', context.tempDir); // ¡Accedido antes de beforeEach!
 ```
 
-## Adding Stack Traces
+## Añadir Trazas de la Pila (Stack Traces)
 
-When you can't trace manually, add instrumentation:
+Cuando no podés rastrear manualmente, añadí instrumentación:
 
 ```typescript
-// Before the problematic operation
+// Antes de la operación problemática
 async function gitInit(directory: string) {
   const stack = new Error().stack;
   console.error('DEBUG git init:', {
@@ -82,88 +82,88 @@ async function gitInit(directory: string) {
 }
 ```
 
-**Critical:** Use `console.error()` in tests (not logger - may not show)
+**Crítico:** Usá `console.error()` en las pruebas (no el logger, ya que podría no mostrarse).
 
-**Run and capture:**
+**Ejecutar y capturar:**
 ```bash
 npm test 2>&1 | grep 'DEBUG git init'
 ```
 
-**Analyze stack traces:**
-- Look for test file names
-- Find the line number triggering the call
-- Identify the pattern (same test? same parameter?)
+**Analizar las trazas de la pila:**
+- Buscá nombres de archivos de prueba.
+- Encontrá el número de línea que dispara la llamada.
+- Identificá el patrón (¿misma prueba? ¿mismo parámetro?).
 
-## Finding Which Test Causes Pollution
+## Encontrar qué prueba causa contaminación
 
-If something appears during tests but you don't know which test:
+Si algo aparece durante las pruebas pero no sabés qué prueba lo causa:
 
-Use the bisection script `find-polluter.sh` in this directory:
+Usá el script de bisección `find-polluter.sh` en este directorio:
 
 ```bash
 ./find-polluter.sh '.git' 'src/**/*.test.ts'
 ```
 
-Runs tests one-by-one, stops at first polluter. See script for usage.
+Ejecuta las pruebas una por una y se detiene en el primer contaminador. Consultá el script para su uso.
 
-## Real Example: Empty projectDir
+## Ejemplo Real: projectDir vacío
 
-**Symptom:** `.git` created in `packages/core/` (source code)
+**Síntoma:** `.git` creado en `packages/core/` (código fuente).
 
-**Trace chain:**
-1. `git init` runs in `process.cwd()` ← empty cwd parameter
-2. WorktreeManager called with empty projectDir
-3. Session.create() passed empty string
-4. Test accessed `context.tempDir` before beforeEach
-5. setupCoreTest() returns `{ tempDir: '' }` initially
+**Cadena de rastreo:**
+1. `git init` se ejecuta en `process.cwd()` ← parámetro cwd vacío.
+2. WorktreeManager llamado con projectDir vacío.
+3. Session.create() recibió una cadena vacía.
+4. La prueba accedió a `context.tempDir` antes del beforeEach.
+5. setupCoreTest() retorna `{ tempDir: '' }` inicialmente.
 
-**Root cause:** Top-level variable initialization accessing empty value
+**Causa raíz:** Inicialización de variable de nivel superior accediendo a un valor vacío.
 
-**Fix:** Made tempDir a getter that throws if accessed before beforeEach
+**Solución:** Se convirtió `tempDir` en un getter que lanza un error si se accede antes del beforeEach.
 
-**Also added defense-in-depth:**
-- Layer 1: Project.create() validates directory
-- Layer 2: WorkspaceManager validates not empty
-- Layer 3: NODE_ENV guard refuses git init outside tmpdir
-- Layer 4: Stack trace logging before git init
+**También se añadió defensa en profundidad:**
+- Capa 1: Project.create() valida el directorio.
+- Capa 2: WorkspaceManager valida que no esté vacío.
+- Capa 3: Guardia de NODE_ENV rechaza git init fuera de tmpdir.
+- Capa 4: Registro de traza de la pila antes de git init.
 
-## Key Principle
+## Principio Clave
 
 ```dot
 digraph principle {
-    "Found immediate cause" [shape=ellipse];
-    "Can trace one level up?" [shape=diamond];
-    "Trace backwards" [shape=box];
-    "Is this the source?" [shape=diamond];
-    "Fix at source" [shape=box];
-    "Add validation at each layer" [shape=box];
-    "Bug impossible" [shape=doublecircle];
-    "NEVER fix just the symptom" [shape=octagon, style=filled, fillcolor=red, fontcolor=white];
+    "Causa inmediata encontrada" [shape=ellipse];
+    "¿Se puede rastrear un nivel más arriba?" [shape=diamond];
+    "Rastrear hacia atrás" [shape=box];
+    "¿Es esta la fuente?" [shape=diamond];
+    "Arreglar en la fuente" [shape=box];
+    "Añadir validación en cada capa" [shape=box];
+    "Error imposible" [shape=doublecircle];
+    "NUNCA arregles solo el síntoma" [shape=octagon, style=filled, fillcolor=red, fontcolor=white];
 
-    "Found immediate cause" -> "Can trace one level up?";
-    "Can trace one level up?" -> "Trace backwards" [label="yes"];
-    "Can trace one level up?" -> "NEVER fix just the symptom" [label="no"];
-    "Trace backwards" -> "Is this the source?";
-    "Is this the source?" -> "Trace backwards" [label="no - keeps going"];
-    "Is this the source?" -> "Fix at source" [label="yes"];
-    "Fix at source" -> "Add validation at each layer";
-    "Add validation at each layer" -> "Bug impossible";
+    "Causa inmediata encontrada" -> "¿Se puede rastrear un nivel más arriba?";
+    "¿Se puede rastrear un nivel más arriba?" -> "Rastrear hacia atrás" [label="sí"];
+    "¿Se puede rastrear un nivel más arriba?" -> "NUNCA arregles solo el síntoma" [label="no"];
+    "Rastrear hacia atrás" -> "¿Es esta la fuente?";
+    "¿Es esta la fuente?" -> "Rastrear hacia atrás" [label="no - sigue adelante"];
+    "¿Es esta la fuente?" -> "Arreglar en la fuente" [label="sí"];
+    "Arreglar en la fuente" -> "Añadir validación en cada capa";
+    "Añadir validación en cada capa" -> "Error imposible";
 }
 ```
 
-**NEVER fix just where the error appears.** Trace back to find the original trigger.
+**NUNCA arregles solo donde aparece el error.** Rastrea hacia atrás para encontrar el disparador original.
 
-## Stack Trace Tips
+## Consejos para las Trazas de la Pila
 
-**In tests:** Use `console.error()` not logger - logger may be suppressed
-**Before operation:** Log before the dangerous operation, not after it fails
-**Include context:** Directory, cwd, environment variables, timestamps
-**Capture stack:** `new Error().stack` shows complete call chain
+**En pruebas:** Usá `console.error()`, no el logger (el logger puede estar suprimido).
+**Antes de la operación:** Registrá antes de la operación peligrosa, no después de que falle.
+**Incluir contexto:** Directorio, cwd, variables de entorno, marcas de tiempo.
+**Capturar pila:** `new Error().stack` muestra la cadena de llamadas completa.
 
-## Real-World Impact
+## Impacto en el Mundo Real
 
-From debugging session (2025-10-03):
-- Found root cause through 5-level trace
-- Fixed at source (getter validation)
-- Added 4 layers of defense
-- 1847 tests passed, zero pollution
+De una sesión de depuración (03-10-2025):
+- Se encontró la causa raíz a través de un rastreo de 5 niveles.
+- Se arregló en la fuente (validación del getter).
+- Se añadieron 4 capas de defensa.
+- 1847 pruebas pasadas, cero contaminación.
