@@ -1,6 +1,6 @@
 ---
-description: Create detailed implementation plan with bite-sized tasks
+description: Crear un plan de implementación detallado con tareas pequeñas
 disable-model-invocation: true
 ---
 
-Invoke the superpowers:writing-plans skill and follow it exactly as presented to you
+Invoca la habilidad superpowers:writing-plans y seguila exactamente como se te presenta.

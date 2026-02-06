@@ -1,6 +1,6 @@
 ---
-description: Execute plan in batches with review checkpoints
+description: Ejecutar el plan en lotes con puntos de control de revisión
 disable-model-invocation: true
 ---
 
-Invoke the superpowers:executing-plans skill and follow it exactly as presented to you
+Invoca la habilidad superpowers:executing-plans y seguila exactamente como se te presenta.
