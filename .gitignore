@@ -1,0 +1,5 @@
+.worktrees/
+.private-journal/
+.claude/
+.dev/
+GEMINI.md
