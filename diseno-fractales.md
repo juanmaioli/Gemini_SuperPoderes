@@ -1,81 +1,81 @@
-# Go Fractals CLI - Design
+# Go Fractals CLI - Diseño
 
-## Overview
+## Resumen
 
-A command-line tool that generates ASCII art fractals. Supports two fractal types with configurable output.
+Una herramienta de línea de comandos que genera fractales en arte ASCII. Soporta dos tipos de fractales con salida configurable.
 
-## Usage
+## Uso
 
 ```bash
-# Sierpinski triangle
+# Triángulo de Sierpinski
 fractals sierpinski --size 32 --depth 5
 
-# Mandelbrot set
+# Conjunto de Mandelbrot
 fractals mandelbrot --width 80 --height 24 --iterations 100
 
-# Custom character
+# Carácter personalizado
 fractals sierpinski --size 16 --char '#'
 
-# Help
+# Ayuda
 fractals --help
 fractals sierpinski --help
 ```
 
-## Commands
+## Comandos
 
 ### `sierpinski`
 
-Generates a Sierpinski triangle using recursive subdivision.
+Genera un triángulo de Sierpinski utilizando la subdivisión recursiva.
 
-Flags:
-- `--size` (default: 32) - Width of the triangle base in characters
-- `--depth` (default: 5) - Recursion depth
-- `--char` (default: '*') - Character to use for filled points
+Parámetros (Flags):
+- `--size` (predeterminado: 32): Ancho de la base del triángulo en caracteres.
+- `--depth` (predeterminado: 5): Profundidad de la recursión.
+- `--char` (predeterminado: '*'): Carácter a usar para los puntos rellenos.
 
-Output: Triangle printed to stdout, one line per row.
+Salida: El triángulo impreso en stdout, una línea por fila.
 
 ### `mandelbrot`
 
-Renders the Mandelbrot set as ASCII art. Maps iteration count to characters.
+Renderiza el conjunto de Mandelbrot como arte ASCII. Mapea el conteo de iteraciones a caracteres.
 
-Flags:
-- `--width` (default: 80) - Output width in characters
-- `--height` (default: 24) - Output height in characters
-- `--iterations` (default: 100) - Maximum iterations for escape calculation
-- `--char` (default: gradient) - Single character, or omit for gradient " .:-=+*#%@"
+Parámetros (Flags):
+- `--width` (predeterminado: 80): Ancho de salida en caracteres.
+- `--height` (predeterminado: 24): Altura de salida en caracteres.
+- `--iterations` (predeterminado: 100): Máximo de iteraciones para el cálculo de escape.
+- `--char` (predeterminado: gradiente): Carácter único, u omitir para usar el gradiente " .:-=+*#%@".
 
-Output: Rectangle printed to stdout.
+Salida: Rectángulo impreso en stdout.
 
-## Architecture
+## Arquitectura
 
 ```
 cmd/
   fractals/
-    main.go           # Entry point, CLI setup
+    main.go           # Punto de entrada, configuración de la CLI
 internal/
   sierpinski/
-    sierpinski.go     # Algorithm
+    sierpinski.go     # Algoritmo
     sierpinski_test.go
   mandelbrot/
-    mandelbrot.go     # Algorithm
+    mandelbrot.go     # Algoritmo
     mandelbrot_test.go
   cli/
-    root.go           # Root command, help
-    sierpinski.go     # Sierpinski subcommand
-    mandelbrot.go     # Mandelbrot subcommand
+    root.go           # Comando raíz, ayuda
+    sierpinski.go     # Subcomando Sierpinski
+    mandelbrot.go     # Subcomando Mandelbrot
 ```
 
-## Dependencies
+## Dependencias
 
 - Go 1.21+
-- `github.com/spf13/cobra` for CLI
+- `github.com/spf13/cobra` para la CLI
 
-## Acceptance Criteria
+## Criterios de Aceptación
 
-1. `fractals --help` shows usage
-2. `fractals sierpinski` outputs a recognizable triangle
-3. `fractals mandelbrot` outputs a recognizable Mandelbrot set
-4. `--size`, `--width`, `--height`, `--depth`, `--iterations` flags work
-5. `--char` customizes output character
-6. Invalid inputs produce clear error messages
-7. All tests pass
+1. `fractals --help` muestra el uso.
+2. `fractals sierpinski` genera un triángulo reconocible.
+3. `fractals mandelbrot` genera un conjunto de Mandelbrot reconocible.
+4. Los parámetros `--size`, `--width`, `--height`, `--depth`, `--iterations` funcionan.
+5. `--char` personaliza el carácter de salida.
+6. Las entradas inválidas producen mensajes de error claros.
+7. Todas las pruebas pasan.
