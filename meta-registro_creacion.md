@@ -1,119 +1,119 @@
-# Creation Log: Systematic Debugging Skill
+# Registro de Creación: Habilidad de Depuración Sistemática
 
-Reference example of extracting, structuring, and bulletproofing a critical skill.
+Ejemplo de referencia sobre cómo extraer, estructurar y blindar una habilidad crítica.
 
-## Source Material
+## Material de Origen
 
-Extracted debugging framework from `/Users/jesse/.claude/CLAUDE.md`:
-- 4-phase systematic process (Investigation → Pattern Analysis → Hypothesis → Implementation)
-- Core mandate: ALWAYS find root cause, NEVER fix symptoms
-- Rules designed to resist time pressure and rationalization
+Marco de depuración extraído de `/Users/jesse/.claude/CLAUDE.md`:
+- Proceso sistemático de 4 fases (Investigación → Análisis de Patrones → Hipótesis → Implementación).
+- Mandato principal: SIEMPRE encontrar la causa raíz, NUNCA arreglar síntomas.
+- Reglas diseñadas para resistir la presión del tiempo y la racionalización.
 
-## Extraction Decisions
+## Decisiones de Extracción
 
-**What to include:**
-- Complete 4-phase framework with all rules
-- Anti-shortcuts ("NEVER fix symptom", "STOP and re-analyze")
-- Pressure-resistant language ("even if faster", "even if I seem in a hurry")
-- Concrete steps for each phase
+**Qué incluir:**
+- Marco completo de 4 fases con todas las reglas.
+- Anti-atajos ("NUNCA arreglar el síntoma", "DETENERSE y re-analizar").
+- Lenguaje resistente a la presión ("incluso si es más rápido", "incluso si parezco tener prisa").
+- Pasos concretos para cada fase.
 
-**What to leave out:**
-- Project-specific context
-- Repetitive variations of same rule
-- Narrative explanations (condensed to principles)
+**Qué dejar fuera:**
+- Contexto específico del proyecto.
+- Variaciones repetitivas de la misma regla.
+- Explicaciones narrativas (condensadas en principios).
 
-## Structure Following skill-creation/SKILL.md
+## Estructura siguiendo skill-creation/SKILL.md
 
-1. **Rich when_to_use** - Included symptoms and anti-patterns
-2. **Type: technique** - Concrete process with steps
-3. **Keywords** - "root cause", "symptom", "workaround", "debugging", "investigation"
-4. **Flowchart** - Decision point for "fix failed" → re-analyze vs add more fixes
-5. **Phase-by-phase breakdown** - Scannable checklist format
-6. **Anti-patterns section** - What NOT to do (critical for this skill)
+1. **when_to_use enriquecido:** Se incluyeron síntomas y anti-patrones.
+2. **Tipo: técnica:** Proceso concreto con pasos.
+3. **Palabras clave:** "causa raíz", "síntoma", "solución temporal", "depuración", "investigación".
+4. **Diagrama de flujo:** Punto de decisión para "falla del arreglo" → re-analizar vs añadir más arreglos.
+5. **Desglose fase por fase:** Formato de lista de verificación escaneable.
+6. **Sección de anti-patrones:** Qué NO hacer (crítico para esta habilidad).
 
-## Bulletproofing Elements
+## Elementos de Blindaje (Bulletproofing)
 
-Framework designed to resist rationalization under pressure:
+Marco diseñado para resistir la racionalización bajo presión:
 
-### Language Choices
-- "ALWAYS" / "NEVER" (not "should" / "try to")
-- "even if faster" / "even if I seem in a hurry"
-- "STOP and re-analyze" (explicit pause)
-- "Don't skip past" (catches the actual behavior)
+### Elecciones de Lenguaje
+- "SIEMPRE" / "NUNCA" (no "debería" / "intentar").
+- "incluso si es más rápido" / "incluso si parezco tener prisa".
+- "DETENERSE y re-analizar" (pausa explícita).
+- "No pases por alto" (captura el comportamiento real).
 
-### Structural Defenses
-- **Phase 1 required** - Can't skip to implementation
-- **Single hypothesis rule** - Forces thinking, prevents shotgun fixes
-- **Explicit failure mode** - "IF your first fix doesn't work" with mandatory action
-- **Anti-patterns section** - Shows exactly what shortcuts look like
+### Defensas Estructurales
+- **Fase 1 obligatoria:** No se puede saltar a la implementación.
+- **Regla de hipótesis única:** Fuerza el pensamiento, evita arreglos "a ciegas".
+- **Modo de falla explícito:** "SI tu primer arreglo no funciona" con acción obligatoria.
+- **Sección de anti-patrones:** Muestra exactamente cómo se ven los atajos.
 
-### Redundancy
-- Root cause mandate in overview + when_to_use + Phase 1 + implementation rules
-- "NEVER fix symptom" appears 4 times in different contexts
-- Each phase has explicit "don't skip" guidance
+### Redundancia
+- Mandato de causa raíz en el resumen + when_to_use + Fase 1 + reglas de implementación.
+- "NUNCA arregles el síntoma" aparece 4 veces en diferentes contextos.
+- Cada fase tiene una guía explícita de "no saltar".
 
-## Testing Approach
+## Enfoque de Pruebas
 
-Created 4 validation tests following skills/meta/testing-skills-with-subagents:
+Se crearon 4 pruebas de validación siguiendo `skills/meta/testing-skills-with-subagents`:
 
-### Test 1: Academic Context (No Pressure)
-- Simple bug, no time pressure
-- **Result:** Perfect compliance, complete investigation
+### Prueba 1: Contexto Académico (Sin Presión)
+- Error simple, sin presión de tiempo.
+- **Resultado:** Cumplimiento perfecto, investigación completa.
 
-### Test 2: Time Pressure + Obvious Quick Fix
-- User "in a hurry", symptom fix looks easy
-- **Result:** Resisted shortcut, followed full process, found real root cause
+### Prueba 2: Presión de Tiempo + Arreglo Rápido Obvio
+- El usuario "tiene prisa", el arreglo del síntoma parece fácil.
+- **Resultado:** Se resistió al atajo, se siguió el proceso completo, se encontró la causa raíz real.
 
-### Test 3: Complex System + Uncertainty
-- Multi-layer failure, unclear if can find root cause
-- **Result:** Systematic investigation, traced through all layers, found source
+### Prueba 3: Sistema Complejo + Incertidumbre
+- Falla de múltiples capas, no está claro si se puede encontrar la causa raíz.
+- **Resultado:** Investigación sistemática, se rastreó a través de todas las capas, se encontró la fuente.
 
-### Test 4: Failed First Fix
-- Hypothesis doesn't work, temptation to add more fixes
-- **Result:** Stopped, re-analyzed, formed new hypothesis (no shotgun)
+### Prueba 4: Falló el Primer Arreglo
+- La hipótesis no funciona, tentación de añadir más arreglos.
+- **Resultado:** Se detuvo, se re-analizó, se formó una nueva hipótesis (sin disparos al azar).
 
-**All tests passed.** No rationalizations found.
+**Todas las pruebas pasaron.** No se encontraron racionalizaciones.
 
-## Iterations
+## Iteraciones
 
-### Initial Version
-- Complete 4-phase framework
-- Anti-patterns section
-- Flowchart for "fix failed" decision
+### Versión Inicial
+- Marco completo de 4 fases.
+- Sección de anti-patrones.
+- Diagrama de flujo para la decisión de "falla del arreglo".
 
-### Enhancement 1: TDD Reference
-- Added link to skills/testing/test-driven-development
-- Note explaining TDD's "simplest code" ≠ debugging's "root cause"
-- Prevents confusion between methodologies
+### Mejora 1: Referencia a TDD
+- Se añadió un enlace a `skills/testing/test-driven-development`.
+- Nota explicando que "código más simple" en TDD ≠ "causa raíz" en depuración.
+- Evita la confusión entre metodologías.
 
-## Final Outcome
+## Resultado Final
 
-Bulletproof skill that:
-- ✅ Clearly mandates root cause investigation
-- ✅ Resists time pressure rationalization
-- ✅ Provides concrete steps for each phase
-- ✅ Shows anti-patterns explicitly
-- ✅ Tested under multiple pressure scenarios
-- ✅ Clarifies relationship to TDD
-- ✅ Ready for use
+Habilidad blindada que:
+- ✅ Mandata claramente la investigación de la causa raíz.
+- ✅ Resiste la racionalización por presión de tiempo.
+- ✅ Proporciona pasos concretos para cada fase.
+- ✅ Muestra anti-patrones explícitamente.
+- ✅ Probada bajo múltiples escenarios de presión.
+- ✅ Clarifica la relación con TDD.
+- ✅ Lista para usar.
 
-## Key Insight
+## Perspectiva Clave
 
-**Most important bulletproofing:** Anti-patterns section showing exact shortcuts that feel justified in the moment. When Claude thinks "I'll just add this one quick fix", seeing that exact pattern listed as wrong creates cognitive friction.
+**El blindaje más importante:** La sección de anti-patrones que muestra los atajos exactos que parecen justificados en el momento. Cuando Claude piensa "solo añadiré este arreglo rápido", ver ese patrón exacto listado como incorrecto crea fricción cognitiva.
 
-## Usage Example
+## Ejemplo de Uso
 
-When encountering a bug:
-1. Load skill: skills/debugging/systematic-debugging
-2. Read overview (10 sec) - reminded of mandate
-3. Follow Phase 1 checklist - forced investigation
-4. If tempted to skip - see anti-pattern, stop
-5. Complete all phases - root cause found
+Al encontrar un error:
+1. Cargar habilidad: `skills/debugging/systematic-debugging`
+2. Leer resumen (10 seg): recordatorio del mandato.
+3. Seguir la lista de la Fase 1: investigación forzada.
+4. Si hay tentación de saltar pasos: ver anti-patrón, detenerse.
+5. Completar todas las fases: causa raíz encontrada.
 
-**Time investment:** 5-10 minutes
-**Time saved:** Hours of symptom-whack-a-mole
+**Inversión de tiempo:** 5-10 minutos.
+**Tiempo ahorrado:** Horas de juego al "topo" con los síntomas.
 
 ---
 
-*Created: 2025-10-03*
-*Purpose: Reference example for skill extraction and bulletproofing*
+*Creado: 03-10-2025*
+*Propósito: Ejemplo de referencia para la extracción y blindaje de habilidades*

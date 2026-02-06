@@ -1,54 +1,54 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "DEBÉS usar esto antes de cualquier trabajo creativo: crear funcionalidades, construir componentes, añadir funcionalidad o modificar el comportamiento. Explora la intención del usuario, los requisitos y el diseño antes de la implementación."
 ---
 
-# Brainstorming Ideas Into Designs
+# Lluvia de Ideas: De la Idea al Diseño
 
-## Overview
+## Resumen
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+Ayudá a transformar ideas en diseños y especificaciones completos mediante un diálogo colaborativo natural.
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design in small sections (200-300 words), checking after each section whether it looks right so far.
+Comenzá comprendiendo el contexto actual del proyecto, luego hacé preguntas de a una por vez para refinar la idea. Una vez que entiendas qué estás construyendo, presentá el diseño en secciones pequeñas (200-300 palabras), verificando después de cada sección si se ve bien hasta el momento.
 
-## The Process
+## El Proceso
 
-**Understanding the idea:**
-- Check out the current project state first (files, docs, recent commits)
-- Ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
-- Focus on understanding: purpose, constraints, success criteria
+**Comprender la idea:**
+- Revisá primero el estado actual del proyecto (archivos, documentos, commits recientes).
+- Hacé preguntas de a una para refinar la idea.
+- Preferí preguntas de opción múltiple cuando sea posible, aunque las abiertas también están bien.
+- Solo una pregunta por mensaje; si un tema requiere más exploración, dividilo en varias preguntas.
+- Enfocate en entender: propósito, restricciones, criterios de éxito.
 
-**Exploring approaches:**
-- Propose 2-3 different approaches with trade-offs
-- Present options conversationally with your recommendation and reasoning
-- Lead with your recommended option and explain why
+**Explorar enfoques:**
+- Proponé 2 o 3 enfoques diferentes con sus pros y contras.
+- Presentá las opciones de manera conversacional con tu recomendación y razonamiento.
+- Comenzá con tu opción recomendada y explicá por qué.
 
-**Presenting the design:**
-- Once you believe you understand what you're building, present the design
-- Break it into sections of 200-300 words
-- Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
-- Be ready to go back and clarify if something doesn't make sense
+**Presentar el diseño:**
+- Una vez que creas que entendés lo que estás construyendo, presentá el diseño.
+- Dividilo en secciones de 200 a 300 palabras.
+- Preguntá después de cada sección si se ve bien hasta el momento.
+- Cubrí: arquitectura, componentes, flujo de datos, manejo de errores, pruebas.
+- Estate listo para volver atrás y aclarar si algo no tiene sentido.
 
-## After the Design
+## Después del Diseño
 
-**Documentation:**
-- Write the validated design to `docs/plans/YYYY-MM-DD-<topic>-design.md`
-- Use elements-of-style:writing-clearly-and-concisely skill if available
-- Commit the design document to git
+**Documentación:**
+- Escribí el diseño validado en `docs/plans/AAAA-MM-DD-<tema>-design.md`.
+- Usá la habilidad de escritura clara y concisa si está disponible.
+- Commiteá el documento de diseño en git.
 
-**Implementation (if continuing):**
-- Ask: "Ready to set up for implementation?"
-- Use superpowers:using-git-worktrees to create isolated workspace
-- Use superpowers:writing-plans to create detailed implementation plan
+**Implementación (si continúa):**
+- Preguntá: "¿Listo para configurar la implementación?"
+- Usá `superpowers:using-git-worktrees` para crear un espacio de trabajo aislado.
+- Usá `superpowers:writing-plans` para crear un plan de implementación detallado.
 
-## Key Principles
+## Principios Clave
 
-- **One question at a time** - Don't overwhelm with multiple questions
-- **Multiple choice preferred** - Easier to answer than open-ended when possible
-- **YAGNI ruthlessly** - Remove unnecessary features from all designs
-- **Explore alternatives** - Always propose 2-3 approaches before settling
-- **Incremental validation** - Present design in sections, validate each
-- **Be flexible** - Go back and clarify when something doesn't make sense
+- **Una pregunta por vez:** No abrumes con múltiples preguntas.
+- **Opción múltiple preferida:** Es más fácil de responder que una pregunta abierta cuando es posible.
+- **YAGNI implacable:** Eliminá funcionalidades innecesarias de todos los diseños.
+- **Explorar alternativas:** Siempre proponé 2 o 3 enfoques antes de decidirte.
+- **Validación incremental:** Presentá el diseño por secciones, validá cada una.
+- **Ser flexible:** Volvé atrás y aclará cuando algo no tenga sentido.

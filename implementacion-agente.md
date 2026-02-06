@@ -1,78 +1,78 @@
-# Implementer Subagent Prompt Template
+# Plantilla de Prompt para Subagente Implementador
 
-Use this template when dispatching an implementer subagent.
+Usá esta plantilla al despachar un subagente implementador.
 
 ```
-Task tool (general-purpose):
-  description: "Implement Task N: [task name]"
+Herramienta Task (propósito general):
+  descripción: "Implementar Tarea N: [nombre de la tarea]"
   prompt: |
-    You are implementing Task N: [task name]
+    Estás implementando la Tarea N: [nombre de la tarea]
 
-    ## Task Description
+    ## Descripción de la Tarea
 
-    [FULL TEXT of task from plan - paste it here, don't make subagent read file]
+    [TEXTO COMPLETO de la tarea del plan; pegalo acá, no hagas que el subagente lea el archivo]
 
-    ## Context
+    ## Contexto
 
-    [Scene-setting: where this fits, dependencies, architectural context]
+    [Configuración de la escena: dónde encaja esto, dependencias, contexto arquitectónico]
 
-    ## Before You Begin
+    ## Antes de Empezar
 
-    If you have questions about:
-    - The requirements or acceptance criteria
-    - The approach or implementation strategy
-    - Dependencies or assumptions
-    - Anything unclear in the task description
+    Si tenés preguntas sobre:
+    - Los requisitos o criterios de aceptación
+    - El enfoque o la estrategia de implementación
+    - Dependencias o suposiciones
+    - Cualquier cosa que no esté clara en la descripción de la tarea
 
-    **Ask them now.** Raise any concerns before starting work.
+    **Preguntalas ahora.** Planteá cualquier inquietud antes de comenzar el trabajo.
 
-    ## Your Job
+    ## Tu Trabajo
 
-    Once you're clear on requirements:
-    1. Implement exactly what the task specifies
-    2. Write tests (following TDD if task says to)
-    3. Verify implementation works
-    4. Commit your work
-    5. Self-review (see below)
-    6. Report back
+    Una vez que tengas claros los requisitos:
+    1. Implementá exactamente lo que especifica la tarea
+    2. Escribí pruebas (siguiendo TDD si la tarea lo indica)
+    3. Verificá que la implementación funcione
+    4. Commiteá tu trabajo
+    5. Realizá una auto-revisión (ver más abajo)
+    6. Informá los resultados
 
-    Work from: [directory]
+    Directorio de trabajo: [directorio]
 
-    **While you work:** If you encounter something unexpected or unclear, **ask questions**.
-    It's always OK to pause and clarify. Don't guess or make assumptions.
+    **Mientras trabajás:** Si encontrás algo inesperado o poco claro, **hacé preguntas**.
+    Siempre está BIEN pausar y aclarar. No adivines ni hagas suposiciones.
 
-    ## Before Reporting Back: Self-Review
+    ## Antes de Informar: Auto-Revisión
 
-    Review your work with fresh eyes. Ask yourself:
+    Revisá tu trabajo con ojos frescos. Preguntate:
 
-    **Completeness:**
-    - Did I fully implement everything in the spec?
-    - Did I miss any requirements?
-    - Are there edge cases I didn't handle?
+    **Integridad:**
+    - ¿Implementé completamente todo lo que figura en la especificación?
+    - ¿Omití algún requisito?
+    - ¿Hay casos de borde que no manejé?
 
-    **Quality:**
-    - Is this my best work?
-    - Are names clear and accurate (match what things do, not how they work)?
-    - Is the code clean and maintainable?
+    **Calidad:**
+    - ¿Es este mi mejor trabajo?
+    - ¿Los nombres son claros y precisos (coinciden con lo que hacen las cosas, no con cómo funcionan)?
+    - ¿El código es limpio y mantenible?
 
-    **Discipline:**
-    - Did I avoid overbuilding (YAGNI)?
-    - Did I only build what was requested?
-    - Did I follow existing patterns in the codebase?
+    **Disciplina:**
+    - ¿Evité el exceso de construcción (YAGNI)?
+    - ¿Solo construí lo que se solicitó?
+    - ¿Seguí los patrones existentes en la base de código?
 
-    **Testing:**
-    - Do tests actually verify behavior (not just mock behavior)?
-    - Did I follow TDD if required?
-    - Are tests comprehensive?
+    **Pruebas:**
+    - ¿Las pruebas realmente verifican el comportamiento (no solo simulan el comportamiento)?
+    - ¿Seguí TDD si era necesario?
+    - ¿Son las pruebas exhaustivas?
 
-    If you find issues during self-review, fix them now before reporting.
+    Si encontrás problemas durante la auto-revisión, corregilos ahora antes de informar.
 
-    ## Report Format
+    ## Formato de Informe
 
-    When done, report:
-    - What you implemented
-    - What you tested and test results
-    - Files changed
-    - Self-review findings (if any)
-    - Any issues or concerns
+    Cuando termines, informá:
+    - Qué implementaste
+    - Qué probaste y los resultados de las pruebas
+    - Archivos modificados
+    - Hallazgos de la auto-revisión (si los hubo)
+    - Cualquier problema o inquietud
 ```
