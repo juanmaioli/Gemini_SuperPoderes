@@ -1,23 +1,23 @@
-# Cross-Platform Polyglot Hooks for Claude Code
+# Hooks Políglotas Multiplataforma para Claude Code
 
-Claude Code plugins need hooks that work on Windows, macOS, and Linux. This document explains the polyglot wrapper technique that makes this possible.
+Los plugins de Claude Code necesitan hooks (ganchos) que funcionen en Windows, macOS y Linux. Este documento explica la técnica del envoltorio (wrapper) políglota que hace esto posible.
 
-## The Problem
+## El Problema
 
-Claude Code runs hook commands through the system's default shell:
+Claude Code ejecuta comandos de hook a través del intérprete de comandos predeterminado del sistema:
 - **Windows**: CMD.exe
-- **macOS/Linux**: bash or sh
+- **macOS/Linux**: bash o sh
 
-This creates several challenges:
+Esto genera varios desafíos:
 
-1. **Script execution**: Windows CMD can't execute `.sh` files directly - it tries to open them in a text editor
-2. **Path format**: Windows uses backslashes (`C:\path`), Unix uses forward slashes (`/path`)
-3. **Environment variables**: `$VAR` syntax doesn't work in CMD
-4. **No `bash` in PATH**: Even with Git Bash installed, `bash` isn't in the PATH when CMD runs
+1. **Ejecución de scripts**: CMD de Windows no puede ejecutar archivos `.sh` directamente; intenta abrirlos en un editor de texto.
+2. **Formato de rutas**: Windows usa barras invertidas (`C:\ruta`), Unix usa barras inclinadas (`/ruta`).
+3. **Variables de entorno**: La sintaxis `$VAR` no funciona en CMD.
+4. **Falta de `bash` en el PATH**: Incluso con Git Bash instalado, `bash` no está en el PATH cuando se ejecuta CMD.
 
-## The Solution: Polyglot `.cmd` Wrapper
+## La Solución: Envoltorio `.cmd` Políglota
 
-A polyglot script is valid syntax in multiple languages simultaneously. Our wrapper is valid in both CMD and bash:
+Un script políglota es una sintaxis válida en múltiples lenguajes simultáneamente. Nuestro envoltorio es válido tanto en CMD como en bash:
 
 ```cmd
 : << 'CMDBLOCK'
@@ -26,36 +26,36 @@ A polyglot script is valid syntax in multiple languages simultaneously. Our wrap
 exit /b
 CMDBLOCK
 
-# Unix shell runs from here
+# El intérprete de Unix se ejecuta desde acá
 "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"
 ```
 
-### How It Works
+### Cómo funciona
 
-#### On Windows (CMD.exe)
+#### En Windows (CMD.exe)
 
-1. `: << 'CMDBLOCK'` - CMD sees `:` as a label (like `:label`) and ignores `<< 'CMDBLOCK'`
-2. `@echo off` - Suppresses command echoing
-3. The bash.exe command runs with:
-   - `-l` (login shell) to get proper PATH with Unix utilities
-   - `cygpath -u` converts Windows path to Unix format (`C:\foo` → `/c/foo`)
-4. `exit /b` - Exits the batch script, stopping CMD here
-5. Everything after `CMDBLOCK` is never reached by CMD
+1. `: << 'CMDBLOCK'` - CMD ve `:` como una etiqueta (como `:etiqueta`) e ignora `<< 'CMDBLOCK'`.
+2. `@echo off` - Suprime el eco de los comandos.
+3. El comando bash.exe se ejecuta con:
+   - `-l` (shell de inicio de sesión) para obtener el PATH adecuado con las utilidades de Unix.
+   - `cygpath -u` convierte la ruta de Windows al formato Unix (`C:\foo` → `/c/foo`).
+4. `exit /b` - Sale del script por lotes, deteniendo a CMD aquí.
+5. CMD nunca llega a nada después de `CMDBLOCK`.
 
-#### On Unix (bash/sh)
+#### En Unix (bash/sh)
 
-1. `: << 'CMDBLOCK'` - `:` is a no-op, `<< 'CMDBLOCK'` starts a heredoc
-2. Everything until `CMDBLOCK` is consumed by the heredoc (ignored)
-3. `# Unix shell runs from here` - Comment
-4. The script runs directly with the Unix path
+1. `: << 'CMDBLOCK'` - `:` es una operación nula, `<< 'CMDBLOCK'` inicia un heredoc.
+2. El heredoc consume (ignora) todo hasta `CMDBLOCK`.
+3. `# El intérprete de Unix se ejecuta desde acá` - Comentario.
+4. El script se ejecuta directamente con la ruta Unix.
 
-## File Structure
+## Estructura de Archivos
 
 ```
 hooks/
-├── hooks.json           # Points to the .cmd wrapper
-├── session-start.cmd    # Polyglot wrapper (cross-platform entry point)
-└── session-start.sh     # Actual hook logic (bash script)
+├── hooks.json           # Apunta al envoltorio .cmd
+├── session-start.cmd    # Envoltorio políglota (punto de entrada multiplataforma)
+└── session-start.sh     # Lógica real del hook (script bash)
 ```
 
 ### hooks.json
@@ -78,41 +78,41 @@ hooks/
 }
 ```
 
-Note: The path must be quoted because `${CLAUDE_PLUGIN_ROOT}` may contain spaces on Windows (e.g., `C:\Program Files\...`).
+Nota: La ruta debe estar entre comillas porque `${CLAUDE_PLUGIN_ROOT}` puede contener espacios en Windows (ej. `C:\Program Files\...`).
 
-## Requirements
+## Requisitos
 
 ### Windows
-- **Git for Windows** must be installed (provides `bash.exe` and `cygpath`)
-- Default installation path: `C:\Program Files\Git\bin\bash.exe`
-- If Git is installed elsewhere, the wrapper needs modification
+- Debe estar instalado **Git para Windows** (proporciona `bash.exe` y `cygpath`).
+- Ruta de instalación predeterminada: `C:\Program Files\Git\bin\bash.exe`.
+- Si Git está instalado en otro lugar, el envoltorio necesitará modificaciones.
 
 ### Unix (macOS/Linux)
-- Standard bash or sh shell
-- The `.cmd` file must have execute permission (`chmod +x`)
+- Shell estándar bash o sh.
+- El archivo `.cmd` debe tener permisos de ejecución (`chmod +x`).
 
-## Writing Cross-Platform Hook Scripts
+## Escritura de Scripts de Hook Multiplataforma
 
-Your actual hook logic goes in the `.sh` file. To ensure it works on Windows (via Git Bash):
+La lógica real del hook va en el archivo `.sh`. Para asegurar que funcione en Windows (vía Git Bash):
 
-### Do:
-- Use pure bash builtins when possible
-- Use `$(command)` instead of backticks
-- Quote all variable expansions: `"$VAR"`
-- Use `printf` or here-docs for output
+### Hacer:
+- Usar funciones integradas (builtins) de bash puro cuando sea posible.
+- Usar `$(comando)` en lugar de comillas invertidas.
+- Poner comillas en todas las expansiones de variables: `"$VAR"`.
+- Usar `printf` o here-docs para la salida.
 
-### Avoid:
-- External commands that may not be in PATH (sed, awk, grep)
-- If you must use them, they're available in Git Bash but ensure PATH is set up (use `bash -l`)
+### Evitar:
+- Comandos externos que podrían no estar en el PATH (sed, awk, grep).
+- Si debés usarlos, están disponibles en Git Bash, pero asegurate de que el PATH esté configurado (usá `bash -l`).
 
-### Example: JSON Escaping Without sed/awk
+### Ejemplo: Escapado de JSON sin sed/awk
 
-Instead of:
+En lugar de:
 ```bash
 escaped=$(echo "$content" | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
 ```
 
-Use pure bash:
+Usar bash puro:
 ```bash
 escape_for_json() {
     local input="$1"
@@ -133,9 +133,9 @@ escape_for_json() {
 }
 ```
 
-## Reusable Wrapper Pattern
+## Patrón de Envoltorio Reutilizable
 
-For plugins with multiple hooks, you can create a generic wrapper that takes the script name as an argument:
+Para plugins con múltiples hooks, podés crear un envoltorio genérico que tome el nombre del script como argumento:
 
 ### run-hook.cmd
 ```cmd
@@ -147,14 +147,14 @@ set "SCRIPT_NAME=%~1"
 exit /b
 CMDBLOCK
 
-# Unix shell runs from here
+# El intérprete de Unix se ejecuta desde acá
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 SCRIPT_NAME="$1"
 shift
 "${SCRIPT_DIR}/${SCRIPT_NAME}" "$@"
 ```
 
-### hooks.json using the reusable wrapper
+### hooks.json usando el envoltorio reutilizable
 ```json
 {
   "hooks": {
@@ -184,29 +184,29 @@ shift
 }
 ```
 
-## Troubleshooting
+## Solución de Problemas
 
 ### "bash is not recognized"
-CMD can't find bash. The wrapper uses the full path `C:\Program Files\Git\bin\bash.exe`. If Git is installed elsewhere, update the path.
+CMD no puede encontrar bash. El envoltorio usa la ruta completa `C:\Program Files\Git\bin\bash.exe`. Si Git está instalado en otro lugar, actualizá la ruta.
 
-### "cygpath: command not found" or "dirname: command not found"
-Bash isn't running as a login shell. Ensure `-l` flag is used.
+### "cygpath: command not found" o "dirname: command not found"
+Bash no se está ejecutando como un shell de inicio de sesión. Asegurate de usar el indicador `-l`.
 
-### Path has weird `\/` in it
-`${CLAUDE_PLUGIN_ROOT}` expanded to a Windows path ending with backslash, then `/hooks/...` was appended. Use `cygpath` to convert the entire path.
+### La ruta tiene un `\/` extraño
+`${CLAUDE_PLUGIN_ROOT}` se expandió a una ruta de Windows que termina con barra invertida, luego se añadió `/hooks/...`. Usá `cygpath` para convertir la ruta completa.
 
-### Script opens in text editor instead of running
-The hooks.json is pointing directly to the `.sh` file. Point to the `.cmd` wrapper instead.
+### El script se abre en el editor de texto en lugar de ejecutarse
+El archivo hooks.json está apuntando directamente al archivo `.sh`. Apuntá al envoltorio `.cmd` en su lugar.
 
-### Works in terminal but not as hook
-Claude Code may run hooks differently. Test by simulating the hook environment:
+### Funciona en la terminal pero no como hook
+Claude Code puede ejecutar los hooks de manera diferente. Probá simulando el entorno del hook:
 ```powershell
-$env:CLAUDE_PLUGIN_ROOT = "C:\path\to\plugin"
-cmd /c "C:\path\to\plugin\hooks\session-start.cmd"
+$env:CLAUDE_PLUGIN_ROOT = "C:\ruta\al\plugin"
+cmd /c "C:\ruta\al\plugin\hooks\session-start.cmd"
 ```
 
-## Related Issues
+## Problemas Relacionados
 
-- [anthropics/claude-code#9758](https://github.com/anthropics/claude-code/issues/9758) - .sh scripts open in editor on Windows
-- [anthropics/claude-code#3417](https://github.com/anthropics/claude-code/issues/3417) - Hooks don't work on Windows
-- [anthropics/claude-code#6023](https://github.com/anthropics/claude-code/issues/6023) - CLAUDE_PROJECT_DIR not found
+- [anthropics/claude-code#9758](https://github.com/anthropics/claude-code/issues/9758) - Los scripts .sh se abren en el editor en Windows.
+- [anthropics/claude-code#3417](https://github.com/anthropics/claude-code/issues/3417) - Los hooks no funcionan en Windows.
+- [anthropics/claude-code#6023](https://github.com/anthropics/claude-code/issues/6023) - CLAUDE_PROJECT_DIR no encontrado.

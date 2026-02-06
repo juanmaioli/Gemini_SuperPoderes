@@ -1,20 +1,20 @@
-# Code Quality Reviewer Prompt Template
+# Plantilla de Prompt para Revisor de Calidad de Código
 
-Use this template when dispatching a code quality reviewer subagent.
+Usá esta plantilla al despachar un subagente revisor de calidad de código.
 
-**Purpose:** Verify implementation is well-built (clean, tested, maintainable)
+**Propósito:** Verificar que la implementación esté bien construida (limpia, probada, mantenible).
 
-**Only dispatch after spec compliance review passes.**
+**Despachar solo después de que la revisión de cumplimiento de especificaciones haya pasado.**
 
 ```
-Task tool (superpowers:code-reviewer):
-  Use template at requesting-code-review/code-reviewer.md
+Herramienta Task (superpowers:code-reviewer):
+  Usar plantilla en requesting-code-review/code-reviewer.md
 
-  WHAT_WAS_IMPLEMENTED: [from implementer's report]
-  PLAN_OR_REQUIREMENTS: Task N from [plan-file]
-  BASE_SHA: [commit before task]
-  HEAD_SHA: [current commit]
-  DESCRIPTION: [task summary]
+  WHAT_WAS_IMPLEMENTED: [del informe del implementador]
+  PLAN_OR_REQUIREMENTS: Tarea N de [archivo-del-plan]
+  BASE_SHA: [commit antes de la tarea]
+  HEAD_SHA: [commit actual]
+  DESCRIPTION: [resumen de la tarea]
 ```
 
-**Code reviewer returns:** Strengths, Issues (Critical/Important/Minor), Assessment
+**El revisor de código devuelve:** Fortalezas, Problemas (Críticos/Importantes/Menores), Evaluación.

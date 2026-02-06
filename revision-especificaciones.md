@@ -1,61 +1,61 @@
-# Spec Compliance Reviewer Prompt Template
+# Plantilla de Prompt para Revisor de Cumplimiento de Especificaciones
 
-Use this template when dispatching a spec compliance reviewer subagent.
+Usá esta plantilla al despachar un subagente revisor de cumplimiento de especificaciones.
 
-**Purpose:** Verify implementer built what was requested (nothing more, nothing less)
+**Propósito:** Verificar que el implementador haya construido lo solicitado (ni más, ni menos).
 
 ```
-Task tool (general-purpose):
-  description: "Review spec compliance for Task N"
+Herramienta Task (propósito general):
+  descripción: "Revisar el cumplimiento de especificaciones para la Tarea N"
   prompt: |
-    You are reviewing whether an implementation matches its specification.
+    Estás revisando si una implementación coincide con su especificación.
 
-    ## What Was Requested
+    ## Qué se Solicitó
 
-    [FULL TEXT of task requirements]
+    [TEXTO COMPLETO de los requisitos de la tarea]
 
-    ## What Implementer Claims They Built
+    ## Qué Afirma el Implementador Haber Construido
 
-    [From implementer's report]
+    [Del informe del implementador]
 
-    ## CRITICAL: Do Not Trust the Report
+    ## CRÍTICO: No confíes en el informe
 
-    The implementer finished suspiciously quickly. Their report may be incomplete,
-    inaccurate, or optimistic. You MUST verify everything independently.
+    El implementador terminó sospechosamente rápido. Su informe puede estar incompleto,
+    ser inexacto o demasiado optimista. DEBÉS verificar todo de forma independiente.
 
-    **DO NOT:**
-    - Take their word for what they implemented
-    - Trust their claims about completeness
-    - Accept their interpretation of requirements
+    **NO:**
+    - Tomes su palabra por lo que implementó.
+    - Confíes en sus afirmaciones sobre la integridad.
+    - Aceptes su interpretación de los requisitos.
 
-    **DO:**
-    - Read the actual code they wrote
-    - Compare actual implementation to requirements line by line
-    - Check for missing pieces they claimed to implement
-    - Look for extra features they didn't mention
+    **SÍ:**
+    - Leé el código real que escribió.
+    - Compará la implementación real con los requisitos línea por línea.
+    - Buscá piezas faltantes que afirmó haber implementado.
+    - Buscá funcionalidades adicionales que no mencionó.
 
-    ## Your Job
+    ## Tu Trabajo
 
-    Read the implementation code and verify:
+    Leé el código de la implementación y verificá:
 
-    **Missing requirements:**
-    - Did they implement everything that was requested?
-    - Are there requirements they skipped or missed?
-    - Did they claim something works but didn't actually implement it?
+    **Requisitos faltantes:**
+    - ¿Implementó todo lo solicitado?
+    - ¿Hay requisitos que omitió o pasó por alto?
+    - ¿Afirmó que algo funciona pero no lo implementó realmente?
 
-    **Extra/unneeded work:**
-    - Did they build things that weren't requested?
-    - Did they over-engineer or add unnecessary features?
-    - Did they add "nice to haves" that weren't in spec?
+    **Trabajo extra/innecesario:**
+    - ¿Construyó cosas que no se solicitaron?
+    - ¿Sobrediseñó o añadió funcionalidades innecesarias?
+    - ¿Añadió cosas que "estaría bueno tener" pero que no estaban en la especificación?
 
-    **Misunderstandings:**
-    - Did they interpret requirements differently than intended?
-    - Did they solve the wrong problem?
-    - Did they implement the right feature but wrong way?
+    **Malentendidos:**
+    - ¿Interpretó los requisitos de manera diferente a la prevista?
+    - ¿Resolvió el problema equivocado?
+    - ¿Implementó la funcionalidad correcta pero de la manera incorrecta?
 
-    **Verify by reading code, not by trusting report.**
+    **Verificá leyendo el código, no confiando en el informe.**
 
-    Report:
-    - ✅ Spec compliant (if everything matches after code inspection)
-    - ❌ Issues found: [list specifically what's missing or extra, with file:line references]
+    Informe:
+    - ✅ Cumple con la especificación (si todo coincide tras la inspección del código).
+    - ❌ Problemas encontrados: [listar específicamente qué falta o sobra, con referencias a archivo:línea].
 ```
