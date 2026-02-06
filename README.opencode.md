@@ -1,146 +1,146 @@
-# Superpowers for OpenCode
+# Superpowers para OpenCode
 
-Complete guide for using Superpowers with [OpenCode.ai](https://opencode.ai).
+Guía completa para usar Superpowers con [OpenCode.ai](https://opencode.ai).
 
-## Quick Install
+## Instalación Rápida
 
-Tell OpenCode:
+Dile a OpenCode:
 
 ```
 Clone https://github.com/obra/superpowers to ~/.config/opencode/superpowers, then create directory ~/.config/opencode/plugins, then symlink ~/.config/opencode/superpowers/.opencode/plugins/superpowers.js to ~/.config/opencode/plugins/superpowers.js, then symlink ~/.config/opencode/superpowers/skills to ~/.config/opencode/skills/superpowers, then restart opencode.
 ```
 
-## Manual Installation
+## Instalación Manual
 
-### Prerequisites
+### Requisitos Previos
 
-- [OpenCode.ai](https://opencode.ai) installed
-- Git installed
+- [OpenCode.ai](https://opencode.ai) instalado
+- Git instalado
 
 ### macOS / Linux
 
 ```bash
-# 1. Install Superpowers (or update existing)
+# 1. Instalar Superpowers (o actualizar existente)
 if [ -d ~/.config/opencode/superpowers ]; then
   cd ~/.config/opencode/superpowers && git pull
 else
   git clone https://github.com/obra/superpowers.git ~/.config/opencode/superpowers
 fi
 
-# 2. Create directories
+# 2. Crear directorios
 mkdir -p ~/.config/opencode/plugins ~/.config/opencode/skills
 
-# 3. Remove old symlinks/directories if they exist
+# 3. Eliminar enlaces simbólicos/directorios antiguos si existen
 rm -f ~/.config/opencode/plugins/superpowers.js
 rm -rf ~/.config/opencode/skills/superpowers
 
-# 4. Create symlinks
+# 4. Crear enlaces simbólicos
 ln -s ~/.config/opencode/superpowers/.opencode/plugins/superpowers.js ~/.config/opencode/plugins/superpowers.js
 ln -s ~/.config/opencode/superpowers/skills ~/.config/opencode/skills/superpowers
 
-# 5. Restart OpenCode
+# 5. Reiniciar OpenCode
 ```
 
-#### Verify Installation
+#### Verificar Instalación
 
 ```bash
 ls -l ~/.config/opencode/plugins/superpowers.js
 ls -l ~/.config/opencode/skills/superpowers
 ```
 
-Both should show symlinks pointing to the superpowers directory.
+Ambos deben mostrar enlaces simbólicos apuntando al directorio de superpowers.
 
 ### Windows
 
-**Prerequisites:**
-- Git installed
-- Either **Developer Mode** enabled OR **Administrator privileges**
-  - Windows 10: Settings → Update & Security → For developers
-  - Windows 11: Settings → System → For developers
+**Requisitos Previos:**
+- Git instalado
+- Ya sea el **Modo de Desarrollador** activado O **privilegios de Administrador**
+  - Windows 10: Configuración → Actualización y seguridad → Para programadores
+  - Windows 11: Configuración → Sistema → Para programadores
 
-Pick your shell below: [Command Prompt](#command-prompt) | [PowerShell](#powershell) | [Git Bash](#git-bash)
+Elige tu terminal a continuación: [Símbolo del sistema](#símbolo-del-sistema) | [PowerShell](#powershell) | [Git Bash](#git-bash)
 
-#### Command Prompt
+#### Símbolo del sistema
 
-Run as Administrator, or with Developer Mode enabled:
+Ejecutar como Administrador, o con el Modo de Desarrollador activado:
 
 ```cmd
-:: 1. Install Superpowers
+:: 1. Instalar Superpowers
 git clone https://github.com/obra/superpowers.git "%USERPROFILE%\.config\opencode\superpowers"
 
-:: 2. Create directories
+:: 2. Crear directorios
 mkdir "%USERPROFILE%\.config\opencode\plugins" 2>nul
 mkdir "%USERPROFILE%\.config\opencode\skills" 2>nul
 
-:: 3. Remove existing links (safe for reinstalls)
+:: 3. Eliminar enlaces existentes (seguro para reinstalaciones)
 del "%USERPROFILE%\.config\opencode\plugins\superpowers.js" 2>nul
 rmdir "%USERPROFILE%\.config\opencode\skills\superpowers" 2>nul
 
-:: 4. Create plugin symlink (requires Developer Mode or Admin)
+:: 4. Crear enlace simbólico del plugin (requiere Modo Desarrollador o Admin)
 mklink "%USERPROFILE%\.config\opencode\plugins\superpowers.js" "%USERPROFILE%\.config\opencode\superpowers\.opencode\plugins\superpowers.js"
 
-:: 5. Create skills junction (works without special privileges)
+:: 5. Crear unión de habilidades (funciona sin privilegios especiales)
 mklink /J "%USERPROFILE%\.config\opencode\skills\superpowers" "%USERPROFILE%\.config\opencode\superpowers\skills"
 
-:: 6. Restart OpenCode
+:: 6. Reiniciar OpenCode
 ```
 
 #### PowerShell
 
-Run as Administrator, or with Developer Mode enabled:
+Ejecutar como Administrador, o con el Modo de Desarrollador activado:
 
 ```powershell
-# 1. Install Superpowers
+# 1. Instalar Superpowers
 git clone https://github.com/obra/superpowers.git "$env:USERPROFILE\.config\opencode\superpowers"
 
-# 2. Create directories
+# 2. Crear directorios
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.config\opencode\plugins"
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.config\opencode\skills"
 
-# 3. Remove existing links (safe for reinstalls)
+# 3. Eliminar enlaces existentes (seguro para reinstalaciones)
 Remove-Item "$env:USERPROFILE\.config\opencode\plugins\superpowers.js" -Force -ErrorAction SilentlyContinue
 Remove-Item "$env:USERPROFILE\.config\opencode\skills\superpowers" -Force -ErrorAction SilentlyContinue
 
-# 4. Create plugin symlink (requires Developer Mode or Admin)
+# 4. Crear enlace simbólico del plugin (requiere Modo Desarrollador o Admin)
 New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\plugins\superpowers.js" -Target "$env:USERPROFILE\.config\opencode\superpowers\.opencode\plugins\superpowers.js"
 
-# 5. Create skills junction (works without special privileges)
+# 5. Crear unión de habilidades (funciona sin privilegios especiales)
 New-Item -ItemType Junction -Path "$env:USERPROFILE\.config\opencode\skills\superpowers" -Target "$env:USERPROFILE\.config\opencode\superpowers\skills"
 
-# 6. Restart OpenCode
+# 6. Reiniciar OpenCode
 ```
 
 #### Git Bash
 
-Note: Git Bash's native `ln` command copies files instead of creating symlinks. Use `cmd //c mklink` instead (the `//c` is Git Bash syntax for `/c`).
+Nota: El comando `ln` nativo de Git Bash copia archivos en lugar de crear enlaces simbólicos. Usa `cmd //c mklink` en su lugar (el `//c` es sintaxis de Git Bash para `/c`).
 
 ```bash
-# 1. Install Superpowers
+# 1. Instalar Superpowers
 git clone https://github.com/obra/superpowers.git ~/.config/opencode/superpowers
 
-# 2. Create directories
+# 2. Crear directorios
 mkdir -p ~/.config/opencode/plugins ~/.config/opencode/skills
 
-# 3. Remove existing links (safe for reinstalls)
+# 3. Eliminar enlaces existentes (seguro para reinstalaciones)
 rm -f ~/.config/opencode/plugins/superpowers.js 2>/dev/null
 rm -rf ~/.config/opencode/skills/superpowers 2>/dev/null
 
-# 4. Create plugin symlink (requires Developer Mode or Admin)
+# 4. Crear enlace simbólico del plugin (requiere Modo Desarrollador o Admin)
 cmd //c "mklink \"$(cygpath -w ~/.config/opencode/plugins/superpowers.js)\" \"$(cygpath -w ~/.config/opencode/superpowers/.opencode/plugins/superpowers.js)\""
 
-# 5. Create skills junction (works without special privileges)
+# 5. Crear unión de habilidades (funciona sin privilegios especiales)
 cmd //c "mklink /J \"$(cygpath -w ~/.config/opencode/skills/superpowers)\" \"$(cygpath -w ~/.config/opencode/superpowers/skills)\""
 
-# 6. Restart OpenCode
+# 6. Reiniciar OpenCode
 ```
 
-#### WSL Users
+#### Usuarios de WSL
 
-If running OpenCode inside WSL, use the [macOS / Linux](#macos--linux) instructions instead.
+Si ejecutas OpenCode dentro de WSL, utiliza las instrucciones de [macOS / Linux](#macos--linux).
 
-#### Verify Installation
+#### Verificar Instalación
 
-**Command Prompt:**
+**Símbolo del sistema:**
 ```cmd
 dir /AL "%USERPROFILE%\.config\opencode\plugins"
 dir /AL "%USERPROFILE%\.config\opencode\skills"
@@ -152,179 +152,179 @@ Get-ChildItem "$env:USERPROFILE\.config\opencode\plugins" | Where-Object { $_.Li
 Get-ChildItem "$env:USERPROFILE\.config\opencode\skills" | Where-Object { $_.LinkType }
 ```
 
-Look for `<SYMLINK>` or `<JUNCTION>` in the output.
+Busca `<SYMLINK>` o `<JUNCTION>` en la salida.
 
-#### Troubleshooting Windows
+#### Solución de problemas en Windows
 
-**"You do not have sufficient privilege" error:**
-- Enable Developer Mode in Windows Settings, OR
-- Right-click your terminal → "Run as Administrator"
+**Error "No tiene privilegios suficientes":**
+- Activa el Modo de Desarrollador en la configuración de Windows, O
+- Haz clic derecho en tu terminal → "Ejecutar como administrador"
 
-**"Cannot create a file when that file already exists":**
-- Run the removal commands (step 3) first, then retry
+**"No se puede crear un archivo cuando ya existe":**
+- Ejecuta primero los comandos de eliminación (paso 3) y luego reintenta.
 
-**Symlinks not working after git clone:**
-- Run `git config --global core.symlinks true` and re-clone
+**Los enlaces simbólicos no funcionan tras clonar con git:**
+- Ejecuta `git config --global core.symlinks true` y vuelve a clonar.
 
-## Usage
+## Uso
 
-### Finding Skills
+### Buscar Habilidades
 
-Use OpenCode's native `skill` tool to list all available skills:
+Usa la herramienta nativa `skill` de OpenCode para listar todas las habilidades disponibles:
 
 ```
 use skill tool to list skills
 ```
 
-### Loading a Skill
+### Cargar una Habilidad
 
-Use OpenCode's native `skill` tool to load a specific skill:
+Usa la herramienta nativa `skill` de OpenCode para cargar una habilidad específica:
 
 ```
 use skill tool to load superpowers/brainstorming
 ```
 
-### Personal Skills
+### Habilidades Personales
 
-Create your own skills in `~/.config/opencode/skills/`:
+Crea tus propias habilidades en `~/.config/opencode/skills/`:
 
 ```bash
-mkdir -p ~/.config/opencode/skills/my-skill
+mkdir -p ~/.config/opencode/skills/mi-habilidad
 ```
 
-Create `~/.config/opencode/skills/my-skill/SKILL.md`:
+Crea `~/.config/opencode/skills/mi-habilidad/SKILL.md`:
 
 ```markdown
 ---
-name: my-skill
-description: Use when [condition] - [what it does]
+name: mi-habilidad
+description: Usar cuando [condición] - [qué hace]
 ---
 
-# My Skill
+# Mi Habilidad
 
-[Your skill content here]
+[Contenido de tu habilidad aquí]
 ```
 
-### Project Skills
+### Habilidades del Proyecto
 
-Create project-specific skills in your OpenCode project:
+Crea habilidades específicas del proyecto en tu proyecto de OpenCode:
 
 ```bash
-# In your OpenCode project
-mkdir -p .opencode/skills/my-project-skill
+# En tu proyecto de OpenCode
+mkdir -p .opencode/skills/mi-habilidad-proyecto
 ```
 
-Create `.opencode/skills/my-project-skill/SKILL.md`:
+Crea `.opencode/skills/mi-habilidad-proyecto/SKILL.md`:
 
 ```markdown
 ---
-name: my-project-skill
-description: Use when [condition] - [what it does]
+name: mi-habilidad-proyecto
+description: Usar cuando [condición] - [qué hace]
 ---
 
-# My Project Skill
+# Mi Habilidad de Proyecto
 
-[Your skill content here]
+[Contenido de tu habilidad aquí]
 ```
 
-## Skill Locations
+## Ubicaciones de Habilidades
 
-OpenCode discovers skills from these locations:
+OpenCode descubre habilidades en estas ubicaciones:
 
-1. **Project skills** (`.opencode/skills/`) - Highest priority
-2. **Personal skills** (`~/.config/opencode/skills/`)
-3. **Superpowers skills** (`~/.config/opencode/skills/superpowers/`) - via symlink
+1. **Habilidades del proyecto** (`.opencode/skills/`) - Prioridad más alta
+2. **Habilidades personales** (`~/.config/opencode/skills/`)
+3. **Habilidades de Superpowers** (`~/.config/opencode/skills/superpowers/`) - vía enlace simbólico
 
-## Features
+## Características
 
-### Automatic Context Injection
+### Inyección Automática de Contexto
 
-The plugin automatically injects superpowers context via the `experimental.chat.system.transform` hook. This adds the "using-superpowers" skill content to the system prompt on every request.
+El plugin inyecta automáticamente el contexto de superpowers mediante el gancho (hook) `experimental.chat.system.transform`. Esto añade el contenido de la habilidad "using-superpowers" al prompt del sistema en cada solicitud.
 
-### Native Skills Integration
+### Integración Nativa con Habilidades
 
-Superpowers uses OpenCode's native `skill` tool for skill discovery and loading. Skills are symlinked into `~/.config/opencode/skills/superpowers/` so they appear alongside your personal and project skills.
+Superpowers utiliza la herramienta nativa `skill` de OpenCode para el descubrimiento y carga de habilidades. Las habilidades están vinculadas mediante enlaces simbólicos en `~/.config/opencode/skills/superpowers/` para que aparezcan junto a tus habilidades personales y de proyecto.
 
-### Tool Mapping
+### Mapeo de Herramientas
 
-Skills written for Claude Code are automatically adapted for OpenCode. The bootstrap provides mapping instructions:
+Las habilidades escritas para Claude Code se adaptan automáticamente para OpenCode. El bootstrap proporciona instrucciones de mapeo:
 
 - `TodoWrite` → `update_plan`
-- `Task` with subagents → OpenCode's `@mention` system
-- `Skill` tool → OpenCode's native `skill` tool
-- File operations → Native OpenCode tools
+- `Task` con subagentes → Sistema `@mention` de OpenCode
+- Herramienta `Skill` → Herramienta nativa `skill` de OpenCode
+- Operaciones de archivos → Herramientas nativas de OpenCode
 
-## Architecture
+## Arquitectura
 
-### Plugin Structure
+### Estructura del Plugin
 
-**Location:** `~/.config/opencode/superpowers/.opencode/plugins/superpowers.js`
+**Ubicación:** `~/.config/opencode/superpowers/.opencode/plugins/superpowers.js`
 
-**Components:**
-- `experimental.chat.system.transform` hook for bootstrap injection
-- Reads and injects the "using-superpowers" skill content
+**Componentes:**
+- Hook `experimental.chat.system.transform` para la inyección del bootstrap.
+- Lee e inyecta el contenido de la habilidad "using-superpowers".
 
-### Skills
+### Habilidades
 
-**Location:** `~/.config/opencode/skills/superpowers/` (symlink to `~/.config/opencode/superpowers/skills/`)
+**Ubicación:** `~/.config/opencode/skills/superpowers/` (enlace simbólico a `~/.config/opencode/superpowers/skills/`)
 
-Skills are discovered by OpenCode's native skill system. Each skill has a `SKILL.md` file with YAML frontmatter.
+Las habilidades son descubiertas por el sistema nativo de habilidades de OpenCode. Cada habilidad tiene un archivo `SKILL.md` con frontmatter YAML.
 
-## Updating
+## Actualización
 
 ```bash
 cd ~/.config/opencode/superpowers
 git pull
 ```
 
-Restart OpenCode to load the updates.
+Reinicia OpenCode para cargar las actualizaciones.
 
-## Troubleshooting
+## Solución de Problemas
 
-### Plugin not loading
+### El plugin no carga
 
-1. Check plugin exists: `ls ~/.config/opencode/superpowers/.opencode/plugins/superpowers.js`
-2. Check symlink/junction: `ls -l ~/.config/opencode/plugins/` (macOS/Linux) or `dir /AL %USERPROFILE%\.config\opencode\plugins` (Windows)
-3. Check OpenCode logs: `opencode run "test" --print-logs --log-level DEBUG`
-4. Look for plugin loading message in logs
+1. Verifica que el plugin exista: `ls ~/.config/opencode/superpowers/.opencode/plugins/superpowers.js`
+2. Verifica el enlace simbólico/unión: `ls -l ~/.config/opencode/plugins/` (macOS/Linux) o `dir /AL %USERPROFILE%\.config\opencode\plugins` (Windows)
+3. Revisa los logs de OpenCode: `opencode run "test" --print-logs --log-level DEBUG`
+4. Busca el mensaje de carga del plugin en los logs.
 
-### Skills not found
+### Habilidades no encontradas
 
-1. Verify skills symlink: `ls -l ~/.config/opencode/skills/superpowers` (should point to superpowers/skills/)
-2. Use OpenCode's `skill` tool to list available skills
-3. Check skill structure: each skill needs a `SKILL.md` file with valid frontmatter
+1. Verifica el enlace simbólico de habilidades: `ls -l ~/.config/opencode/skills/superpowers` (debe apuntar a superpowers/skills/)
+2. Usa la herramienta `skill` de OpenCode para listar las habilidades disponibles.
+3. Verifica la estructura de la habilidad: cada una necesita un archivo `SKILL.md` con frontmatter válido.
 
-### Windows: Module not found error
+### Windows: Error "Module not found"
 
-If you see `Cannot find module` errors on Windows:
-- **Cause:** Git Bash `ln -sf` copies files instead of creating symlinks
-- **Fix:** Use `mklink /J` directory junctions instead (see Windows installation steps)
+Si ves errores de "Cannot find module" en Windows:
+- **Causa:** El comando `ln -sf` de Git Bash copia archivos en lugar de crear enlaces simbólicos.
+- **Solución:** Usa uniones de directorios `mklink /J` (ver pasos de instalación en Windows).
 
-### Bootstrap not appearing
+### El Bootstrap no aparece
 
-1. Verify using-superpowers skill exists: `ls ~/.config/opencode/superpowers/skills/using-superpowers/SKILL.md`
-2. Check OpenCode version supports `experimental.chat.system.transform` hook
-3. Restart OpenCode after plugin changes
+1. Verifica que la habilidad using-superpowers exista: `ls ~/.config/opencode/superpowers/skills/using-superpowers/SKILL.md`
+2. Comprueba que la versión de OpenCode soporte el hook `experimental.chat.system.transform`.
+3. Reinicia OpenCode tras cambios en el plugin.
 
-## Getting Help
+## Obtener Ayuda
 
-- Report issues: https://github.com/obra/superpowers/issues
-- Main documentation: https://github.com/obra/superpowers
-- OpenCode docs: https://opencode.ai/docs/
+- Reportar problemas: https://github.com/obra/superpowers/issues
+- Documentación principal: https://github.com/obra/superpowers
+- Documentación de OpenCode: https://opencode.ai/docs/
 
-## Testing
+## Pruebas
 
-Verify your installation:
+Verifica tu instalación:
 
 ```bash
-# Check plugin loads
+# Verificar que el plugin carga
 opencode run --print-logs "hello" 2>&1 | grep -i superpowers
 
-# Check skills are discoverable
+# Verificar que las habilidades son descubribles
 opencode run "use skill tool to list all skills" 2>&1 | grep -i superpowers
 
-# Check bootstrap injection
+# Verificar la inyección del bootstrap
 opencode run "what superpowers do you have?"
 ```
 
-The agent should mention having superpowers and be able to list skills from `superpowers/`.
+El agente debería mencionar que tiene superpowers y poder listar las habilidades de `superpowers/`.

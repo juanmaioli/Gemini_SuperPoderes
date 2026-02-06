@@ -1,95 +1,95 @@
-# Superpowers for Codex
+# Superpowers para Codex
 
-Guide for using Superpowers with OpenAI Codex via native skill discovery.
+Guía para usar Superpowers con OpenAI Codex mediante el descubrimiento nativo de habilidades (skills).
 
-## Quick Install
+## Instalación Rápida
 
-Tell Codex:
+Dile a Codex:
 
 ```
 Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.codex/INSTALL.md
 ```
 
-## Manual Installation
+## Instalación Manual
 
-### Prerequisites
+### Requisitos Previos
 
-- OpenAI Codex CLI
+- CLI de OpenAI Codex
 - Git
 
-### Steps
+### Pasos
 
-1. Clone the repo:
+1. Clona el repositorio:
    ```bash
    git clone https://github.com/obra/superpowers.git ~/.codex/superpowers
    ```
 
-2. Create the skills symlink:
+2. Crea el enlace simbólico de habilidades:
    ```bash
    mkdir -p ~/.agents/skills
    ln -s ~/.codex/superpowers/skills ~/.agents/skills/superpowers
    ```
 
-3. Restart Codex.
+3. Reinicia Codex.
 
 ### Windows
 
-Use a junction instead of a symlink (works without Developer Mode):
+Usa una unión (junction) en lugar de un enlace simbólico (funciona sin el Modo de Desarrollador):
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.agents\skills"
 cmd /c mklink /J "$env:USERPROFILE\.agents\skills\superpowers" "$env:USERPROFILE\.codex\superpowers\skills"
 ```
 
-## How It Works
+## Cómo Funciona
 
-Codex has native skill discovery — it scans `~/.agents/skills/` at startup, parses SKILL.md frontmatter, and loads skills on demand. Superpowers skills are made visible through a single symlink:
+Codex tiene un sistema nativo de descubrimiento de habilidades: escanea `~/.agents/skills/` al inicio, analiza el frontmatter de `SKILL.md` y carga las habilidades a pedido. Las habilidades de Superpowers se hacen visibles mediante un único enlace simbólico:
 
 ```
 ~/.agents/skills/superpowers/ → ~/.codex/superpowers/skills/
 ```
 
-The `using-superpowers` skill is discovered automatically and enforces skill usage discipline — no additional configuration needed.
+La habilidad `using-superpowers` se descubre automáticamente y refuerza la disciplina en el uso de habilidades; no se requiere configuración adicional.
 
-## Usage
+## Uso
 
-Skills are discovered automatically. Codex activates them when:
-- You mention a skill by name (e.g., "use brainstorming")
-- The task matches a skill's description
-- The `using-superpowers` skill directs Codex to use one
+Las habilidades se descubren automáticamente. Codex las activa cuando:
+- Mencionas una habilidad por su nombre (ej. "usar brainstorming")
+- La tarea coincide con la descripción de una habilidad
+- La habilidad `using-superpowers` dirige a Codex a usar una
 
-### Personal Skills
+### Habilidades Personales
 
-Create your own skills in `~/.agents/skills/`:
+Crea tus propias habilidades en `~/.agents/skills/`:
 
 ```bash
-mkdir -p ~/.agents/skills/my-skill
+mkdir -p ~/.agents/skills/mi-habilidad
 ```
 
-Create `~/.agents/skills/my-skill/SKILL.md`:
+Crea `~/.agents/skills/mi-habilidad/SKILL.md`:
 
 ```markdown
 ---
-name: my-skill
-description: Use when [condition] - [what it does]
+name: mi-habilidad
+description: Usar cuando [condición] - [qué hace]
 ---
 
-# My Skill
+# Mi Habilidad
 
-[Your skill content here]
+[Contenido de tu habilidad aquí]
 ```
 
-The `description` field is how Codex decides when to activate a skill automatically — write it as a clear trigger condition.
+El campo `description` es cómo Codex decide cuándo activar una habilidad automáticamente; escríbelo como una condición de activación clara.
 
-## Updating
+## Actualización
 
 ```bash
 cd ~/.codex/superpowers && git pull
 ```
 
-Skills update instantly through the symlink.
+Las habilidades se actualizan instantáneamente a través del enlace simbólico.
 
-## Uninstalling
+## Desinstalación
 
 ```bash
 rm ~/.agents/skills/superpowers
@@ -100,21 +100,21 @@ rm ~/.agents/skills/superpowers
 Remove-Item "$env:USERPROFILE\.agents\skills\superpowers"
 ```
 
-Optionally delete the clone: `rm -rf ~/.codex/superpowers` (Windows: `Remove-Item -Recurse -Force "$env:USERPROFILE\.codex\superpowers"`).
+Opcionalmente, elimina el clon: `rm -rf ~/.codex/superpowers` (Windows: `Remove-Item -Recurse -Force "$env:USERPROFILE\.codex\superpowers"`).
 
-## Troubleshooting
+## Solución de Problemas
 
-### Skills not showing up
+### Las habilidades no aparecen
 
-1. Verify the symlink: `ls -la ~/.agents/skills/superpowers`
-2. Check skills exist: `ls ~/.codex/superpowers/skills`
-3. Restart Codex — skills are discovered at startup
+1. Verifica el enlace simbólico: `ls -la ~/.agents/skills/superpowers`
+2. Comprueba que las habilidades existen: `ls ~/.codex/superpowers/skills`
+3. Reinicia Codex: las habilidades se descubren al inicio.
 
-### Windows junction issues
+### Problemas con uniones en Windows
 
-Junctions normally work without special permissions. If creation fails, try running PowerShell as administrator.
+Las uniones normalmente funcionan sin permisos especiales. Si la creación falla, intenta ejecutar PowerShell como administrador.
 
-## Getting Help
+## Obtener Ayuda
 
-- Report issues: https://github.com/obra/superpowers/issues
-- Main documentation: https://github.com/obra/superpowers
+- Reportar problemas: https://github.com/obra/superpowers/issues
+- Documentación principal: https://github.com/obra/superpowers
