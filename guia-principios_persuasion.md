@@ -1,187 +1,187 @@
-# Persuasion Principles for Skill Design
+# Principios de Persuasión para el Diseño de Habilidades
 
-## Overview
+## Resumen
 
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
+Los LLM responden a los mismos principios de persuasión que los humanos. Comprender esta psicología te ayuda a diseñar habilidades más efectivas, no para manipular, sino para asegurar que se sigan las prácticas críticas incluso bajo presión.
 
-**Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
+**Base de la investigación:** Meincke et al. (2025) probaron 7 principios de persuasión con N=28.000 conversaciones de IA. Las técnicas de persuasión duplicaron con creces las tasas de cumplimiento (33% → 72%, p < .001).
 
-## The Seven Principles
+## Los Siete Principios
 
-### 1. Authority
-**What it is:** Deference to expertise, credentials, or official sources.
+### 1. Autoridad
+**Qué es:** Respeto por la experiencia, las credenciales o las fuentes oficiales.
 
-**How it works in skills:**
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
-- Eliminates decision fatigue and rationalization
+**Cómo funciona en las habilidades:**
+- Lenguaje imperativo: "DEBÉS", "Nunca", "Siempre".
+- Enfoque no negociable: "Sin excepciones".
+- Elimina la fatiga de decisión y la racionalización.
 
-**When to use:**
-- Discipline-enforcing skills (TDD, verification requirements)
-- Safety-critical practices
-- Established best practices
+**Cuándo usar:**
+- Habilidades que imponen disciplina (TDD, requisitos de verificación).
+- Prácticas críticas para la seguridad.
+- Mejores prácticas establecidas.
 
-**Example:**
+**Ejemplo:**
 ```markdown
-✅ Write code before test? Delete it. Start over. No exceptions.
-❌ Consider writing tests first when feasible.
+✅ ¿Escribiste el código antes que la prueba? Borralo. Empezá de nuevo. Sin excepciones.
+❌ Considerá escribir las pruebas primero cuando sea factible.
 ```
 
-### 2. Commitment
-**What it is:** Consistency with prior actions, statements, or public declarations.
+### 2. Compromiso
+**Qué es:** Consistencia con acciones, declaraciones o manifestaciones públicas previas.
 
-**How it works in skills:**
-- Require announcements: "Announce skill usage"
-- Force explicit choices: "Choose A, B, or C"
-- Use tracking: TodoWrite for checklists
+**Cómo funciona en las habilidades:**
+- Requerir anuncios: "Anunciá el uso de la habilidad".
+- Forzar elecciones explícitas: "Elegí A, B o C".
+- Usar seguimiento: TodoWrite para listas de verificación.
 
-**When to use:**
-- Ensuring skills are actually followed
-- Multi-step processes
-- Accountability mechanisms
+**Cuándo usar:**
+- Asegurar que las habilidades realmente se sigan.
+- Procesos de múltiples pasos.
+- Mecanismos de rendición de cuentas.
 
-**Example:**
+**Ejemplo:**
 ```markdown
-✅ When you find a skill, you MUST announce: "I'm using [Skill Name]"
-❌ Consider letting your partner know which skill you're using.
+✅ Cuando encuentres una habilidad, DEBÉS anunciar: "Estoy usando [Nombre de la Habilidad]".
+❌ Considerá avisarle a tu socio qué habilidad estás usando.
 ```
 
-### 3. Scarcity
-**What it is:** Urgency from time limits or limited availability.
+### 3. Escasez
+**Qué es:** Urgencia derivada de límites de tiempo o disponibilidad limitada.
 
-**How it works in skills:**
-- Time-bound requirements: "Before proceeding"
-- Sequential dependencies: "Immediately after X"
-- Prevents procrastination
+**Cómo funciona en las habilidades:**
+- Requisitos limitados en el tiempo: "Antes de proceder".
+- Dependencias secuenciales: "Inmediatamente después de X".
+- Previene la procrastinación.
 
-**When to use:**
-- Immediate verification requirements
-- Time-sensitive workflows
-- Preventing "I'll do it later"
+**Cuándo usar:**
+- Requisitos de verificación inmediata.
+- Flujos de trabajo sensibles al tiempo.
+- Prevenir el "lo haré más tarde".
 
-**Example:**
+**Ejemplo:**
 ```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
-❌ You can review code when convenient.
+✅ Después de completar una tarea, solicitá INMEDIATAMENTE una revisión de código antes de proceder.
+❌ Podés revisar el código cuando sea conveniente.
 ```
 
-### 4. Social Proof
-**What it is:** Conformity to what others do or what's considered normal.
+### 4. Prueba Social
+**Qué es:** Conformidad con lo que otros hacen o con lo que se considera normal.
 
-**How it works in skills:**
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
-- Establishes norms
+**Cómo funciona en las habilidades:**
+- Patrones universales: "Cada vez", "Siempre".
+- Modos de falla: "X sin Y = falla".
+- Establece normas.
 
-**When to use:**
-- Documenting universal practices
-- Warning about common failures
-- Reinforcing standards
+**Cuándo usar:**
+- Documentar prácticas universales.
+- Advertir sobre fallas comunes.
+- Reforzar estándares.
 
-**Example:**
+**Ejemplo:**
 ```markdown
-✅ Checklists without TodoWrite tracking = steps get skipped. Every time.
-❌ Some people find TodoWrite helpful for checklists.
+✅ Listas de verificación sin el seguimiento de TodoWrite = se saltan pasos. Siempre.
+❌ Algunas personas encuentran útil TodoWrite para las listas de verificación.
 ```
 
-### 5. Unity
-**What it is:** Shared identity, "we-ness", in-group belonging.
+### 5. Unidad
+**Qué es:** Identidad compartida, sentido de "nosotros", pertenencia al grupo.
 
-**How it works in skills:**
-- Collaborative language: "our codebase", "we're colleagues"
-- Shared goals: "we both want quality"
+**Cómo funciona en las habilidades:**
+- Lenguaje colaborativo: "nuestra base de código", "somos colegas".
+- Objetivos compartidos: "ambos queremos calidad".
 
-**When to use:**
-- Collaborative workflows
-- Establishing team culture
-- Non-hierarchical practices
+**Cuándo usar:**
+- Flujos de trabajo colaborativos.
+- Establecer la cultura del equipo.
+- Prácticas no jerárquicas.
 
-**Example:**
+**Ejemplo:**
 ```markdown
-✅ We're colleagues working together. I need your honest technical judgment.
-❌ You should probably tell me if I'm wrong.
+✅ Somos colegas trabajando juntos. Necesito tu juicio técnico honesto.
+❌ Probablemente deberías decirme si me equivoco.
 ```
 
-### 6. Reciprocity
-**What it is:** Obligation to return benefits received.
+### 6. Reciprocidad
+**Qué es:** Obligación de devolver los beneficios recibidos.
 
-**How it works:**
-- Use sparingly - can feel manipulative
-- Rarely needed in skills
+**Cómo funciona:**
+- Usar con moderación, puede sentirse manipulador.
+- Rara vez se necesita en las habilidades.
 
-**When to avoid:**
-- Almost always (other principles more effective)
+**Cuándo evitar:**
+- Casi siempre (otros principios son más efectivos).
 
-### 7. Liking
-**What it is:** Preference for cooperating with those we like.
+### 7. Simpatía (Liking)
+**Qué es:** Preferencia por cooperar con aquellos que nos agradan.
 
-**How it works:**
-- **DON'T USE for compliance**
-- Conflicts with honest feedback culture
-- Creates sycophancy
+**Cómo funciona:**
+- **NO USAR para el cumplimiento.**
+- Entra en conflicto con la cultura de retroalimentación honesta.
+- Crea servilismo (sycophancy).
 
-**When to avoid:**
-- Always for discipline enforcement
+**Cuándo evitar:**
+- Siempre para imponer disciplina.
 
-## Principle Combinations by Skill Type
+## Combinaciones de Principios por Tipo de Habilidad
 
-| Skill Type | Use | Avoid |
+| Tipo de Habilidad | Usar | Evitar |
 |------------|-----|-------|
-| Discipline-enforcing | Authority + Commitment + Social Proof | Liking, Reciprocity |
-| Guidance/technique | Moderate Authority + Unity | Heavy authority |
-| Collaborative | Unity + Commitment | Authority, Liking |
-| Reference | Clarity only | All persuasion |
+| Imposición de disciplina | Autoridad + Compromiso + Prueba Social | Simpatía, Reciprocidad |
+| Guía/técnica | Autoridad moderada + Unidad | Autoridad pesada |
+| Colaborativa | Unidad + Compromiso | Autoridad, Simpatía |
+| Referencia | Solo claridad | Toda persuasión |
 
-## Why This Works: The Psychology
+## Por qué funciona: La psicología
 
-**Bright-line rules reduce rationalization:**
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
-- Explicit anti-rationalization counters close specific loopholes
+**Las reglas claras reducen la racionalización:**
+- "DEBÉS" elimina la fatiga de decisión.
+- El lenguaje absoluto elimina preguntas como "¿es esto una excepción?".
+- Los contra-argumentos explícitos a la racionalización cierran agujeros específicos.
 
-**Implementation intentions create automatic behavior:**
-- Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
-- Reduces cognitive load on compliance
+**Las intenciones de implementación crean un comportamiento automático:**
+- Disparadores claros + acciones requeridas = ejecución automática.
+- "Cuando X, hacé Y" es más efectivo que "generalmente hacé Y".
+- Reduce la carga cognitiva sobre el cumplimiento.
 
-**LLMs are parahuman:**
-- Trained on human text containing these patterns
-- Authority language precedes compliance in training data
-- Commitment sequences (statement → action) frequently modeled
-- Social proof patterns (everyone does X) establish norms
+**Los LLM son "parahumanos":**
+- Entrenados con texto humano que contiene estos patrones.
+- El lenguaje de autoridad precede al cumplimiento en los datos de entrenamiento.
+- Las secuencias de compromiso (declaración → acción) se modelan con frecuencia.
+- Los patrones de prueba social (todos hacen X) establecen normas.
 
-## Ethical Use
+## Uso Ético
 
-**Legitimate:**
-- Ensuring critical practices are followed
-- Creating effective documentation
-- Preventing predictable failures
+**Legítimo:**
+- Asegurar que se sigan las prácticas críticas.
+- Crear documentación efectiva.
+- Prevenir fallas predecibles.
 
-**Illegitimate:**
-- Manipulating for personal gain
-- Creating false urgency
-- Guilt-based compliance
+**Ilegítimo:**
+- Manipular para beneficio personal.
+- Crear una falsa urgencia.
+- Cumplimiento basado en la culpa.
 
-**The test:** Would this technique serve the user's genuine interests if they fully understood it?
+**La prueba:** ¿Serviría esta técnica a los intereses genuinos del usuario si este la comprendiera completamente?
 
-## Research Citations
+## Citas de Investigación
 
 **Cialdini, R. B. (2021).** *Influence: The Psychology of Persuasion (New and Expanded).* Harper Business.
-- Seven principles of persuasion
-- Empirical foundation for influence research
+- Siete principios de persuasión.
+- Base empírica para la investigación de la influencia.
 
 **Meincke, L., Shapiro, D., Duckworth, A. L., Mollick, E., Mollick, L., & Cialdini, R. (2025).** Call Me A Jerk: Persuading AI to Comply with Objectionable Requests. University of Pennsylvania.
-- Tested 7 principles with N=28,000 LLM conversations
-- Compliance increased 33% → 72% with persuasion techniques
-- Authority, commitment, scarcity most effective
-- Validates parahuman model of LLM behavior
+- Se probaron 7 principios con N=28.000 conversaciones de LLM.
+- El cumplimiento aumentó del 33% al 72% con técnicas de persuasión.
+- La autoridad, el compromiso y la escasez fueron los más efectivos.
+- Valida el modelo parahumano del comportamiento de los LLM.
 
-## Quick Reference
+## Referencia Rápida
 
-When designing a skill, ask:
+Al diseñar una habilidad, preguntate:
 
-1. **What type is it?** (Discipline vs. guidance vs. reference)
-2. **What behavior am I trying to change?**
-3. **Which principle(s) apply?** (Usually authority + commitment for discipline)
-4. **Am I combining too many?** (Don't use all seven)
-5. **Is this ethical?** (Serves user's genuine interests?)
+1. **¿Qué tipo es?** (Disciplina vs. guía vs. referencia).
+2. **¿Qué comportamiento intento cambiar?**
+3. **¿Qué principio(s) se aplican?** (Generalmente autoridad + compromiso para la disciplina).
+4. **¿Estoy combinando demasiados?** (No uses los siete).
+5. **¿Es esto ético?** (¿Sirve a los intereses genuinos del usuario?).

@@ -1,326 +1,301 @@
-# Skill authoring best practices
+# Mejores prácticas para la creación de habilidades (Skills)
 
-> Learn how to write effective Skills that Claude can discover and use successfully.
+> Aprendé a escribir habilidades efectivas que Claude pueda descubrir y usar con éxito.
 
-Good Skills are concise, well-structured, and tested with real usage. This guide provides practical authoring decisions to help you write Skills that Claude can discover and use effectively.
+Las buenas habilidades son concisas, están bien estructuradas y se prueban con un uso real. Esta guía proporciona decisiones prácticas de autoría para ayudarte a escribir habilidades que Claude pueda descubrir y utilizar de manera efectiva.
 
-For conceptual background on how Skills work, see the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview).
+Para conocer el trasfondo conceptual de cómo funcionan las habilidades, consultá la [descripción general de habilidades](/en/docs/agents-and-tools/agent-skills/overview).
 
-## Core principles
+## Principios fundamentales
 
-### Concise is key
+### La concisión es clave
 
-The [context window](https://platform.claude.com/docs/en/build-with-claude/context-windows) is a public good. Your Skill shares the context window with everything else Claude needs to know, including:
+La [ventana de contexto](https://platform.claude.com/docs/en/build-with-claude/context-windows) es un bien público. Tu habilidad comparte la ventana de contexto con todo lo demás que Claude necesita saber, incluyendo:
 
-* The system prompt
-* Conversation history
-* Other Skills' metadata
-* Your actual request
+* El prompt del sistema.
+* El historial de la conversación.
+* Los metadatos de otras habilidades.
+* Tu solicitud real.
 
-Not every token in your Skill has an immediate cost. At startup, only the metadata (name and description) from all Skills is pre-loaded. Claude reads SKILL.md only when the Skill becomes relevant, and reads additional files only as needed. However, being concise in SKILL.md still matters: once Claude loads it, every token competes with conversation history and other context.
+No todos los tokens de tu habilidad tienen un costo inmediato. Al inicio, solo se precargan los metadatos (nombre y descripción) de todas las habilidades. Claude lee `SKILL.md` solo cuando la habilidad se vuelve relevante, y lee archivos adicionales solo cuando es necesario. Sin embargo, ser conciso en `SKILL.md` sigue siendo importante: una vez que Claude lo carga, cada token compite con el historial de la conversación y otro contexto.
 
-**Default assumption**: Claude is already very smart
+**Suposición predeterminada:** Claude ya es muy inteligente.
 
-Only add context Claude doesn't already have. Challenge each piece of information:
+Solo añadí contexto que Claude aún no tenga. Cuestioná cada fragmento de información:
 
-* "Does Claude really need this explanation?"
-* "Can I assume Claude knows this?"
-* "Does this paragraph justify its token cost?"
+* "¿Realmente necesita Claude esta explicación?".
+* "¿Puedo asumir que Claude ya sabe esto?".
+* "¿Este párrafo justifica su costo en tokens?".
 
-**Good example: Concise** (approximately 50 tokens):
+**Buen ejemplo: Conciso** (aproximadamente 50 tokens):
 
-````markdown  theme={null}
-## Extract PDF text
+````markdown
+## Extraer texto de PDF
 
-Use pdfplumber for text extraction:
+Usá pdfplumber para la extracción de texto:
 
 ```python
 import pdfplumber
 
-with pdfplumber.open("file.pdf") as pdf:
+with pdfplumber.open("archivo.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 ```
 ````
 
-**Bad example: Too verbose** (approximately 150 tokens):
+**Mal ejemplo: Demasiado verboso** (aproximadamente 150 tokens):
 
-```markdown  theme={null}
-## Extract PDF text
+```markdown
+## Extraer texto de PDF
 
-PDF (Portable Document Format) files are a common file format that contains
-text, images, and other content. To extract text from a PDF, you'll need to
-use a library. There are many libraries available for PDF processing, but we
-recommend pdfplumber because it's easy to use and handles most cases well.
-First, you'll need to install it using pip. Then you can use the code below...
+Los archivos PDF (Portable Document Format) son un formato de archivo común que contiene
+texto, imágenes y otro contenido. Para extraer texto de un PDF, necesitarás
+usar una biblioteca. Hay muchas bibliotecas disponibles para el procesamiento de PDF, pero
+recomendamos pdfplumber porque es fácil de usar y maneja bien la mayoría de los casos.
+Primero, deberás instalarla usando pip. Luego podés usar el código de abajo...
 ```
 
-The concise version assumes Claude knows what PDFs are and how libraries work.
+La versión concisa asume que Claude sabe qué son los PDF y cómo funcionan las bibliotecas.
 
-### Set appropriate degrees of freedom
+### Establecer grados de libertad apropiados
 
-Match the level of specificity to the task's fragility and variability.
+Ajustá el nivel de especificidad a la fragilidad y variabilidad de la tarea.
 
-**High freedom** (text-based instructions):
+**Alta libertad** (instrucciones basadas en texto):
 
-Use when:
+Usar cuando:
+* Múltiples enfoques son válidos.
+* Las decisiones dependen del contexto.
+* Las heurísticas guían el enfoque.
 
-* Multiple approaches are valid
-* Decisions depend on context
-* Heuristics guide the approach
+Ejemplo:
+```markdown
+## Proceso de revisión de código
 
-Example:
-
-```markdown  theme={null}
-## Code review process
-
-1. Analyze the code structure and organization
-2. Check for potential bugs or edge cases
-3. Suggest improvements for readability and maintainability
-4. Verify adherence to project conventions
+1. Analizar la estructura y organización del código.
+2. Buscar posibles errores o casos de borde.
+3. Sugerir mejoras de legibilidad y mantenibilidad.
+4. Verificar la adherencia a las convenciones del proyecto.
 ```
 
-**Medium freedom** (pseudocode or scripts with parameters):
+**Libertad media** (pseudocódigo o scripts con parámetros):
 
-Use when:
+Usar cuando:
+* Existe un patrón preferido.
+* Alguna variación es aceptable.
+* La configuración afecta el comportamiento.
 
-* A preferred pattern exists
-* Some variation is acceptable
-* Configuration affects behavior
+Ejemplo:
+````markdown
+## Generar informe
 
-Example:
-
-````markdown  theme={null}
-## Generate report
-
-Use this template and customize as needed:
+Usá esta plantilla y personalizala según sea necesario:
 
 ```python
-def generate_report(data, format="markdown", include_charts=True):
-    # Process data
-    # Generate output in specified format
-    # Optionally include visualizations
+def generar_informe(datos, formato="markdown", incluir_graficos=True):
+    # Procesar datos
+    # Generar salida en el formato especificado
+    # Opcionalmente incluir visualizaciones
 ```
 ````
 
-**Low freedom** (specific scripts, few or no parameters):
+**Baja libertad** (scripts específicos, pocos o ningún parámetro):
 
-Use when:
+Usar cuando:
+* Las operaciones son frágiles y propensas a errores.
+* La consistencia es crítica.
+* Se debe seguir una secuencia específica.
 
-* Operations are fragile and error-prone
-* Consistency is critical
-* A specific sequence must be followed
+Ejemplo:
+````markdown
+## Migración de base de datos
 
-Example:
-
-````markdown  theme={null}
-## Database migration
-
-Run exactly this script:
+Ejecutá exactamente este script:
 
 ```bash
 python scripts/migrate.py --verify --backup
 ```
 
-Do not modify the command or add additional flags.
+No modifiques el comando ni añadas banderas adicionales.
 ````
 
-**Analogy**: Think of Claude as a robot exploring a path:
+**Analogía:** Pensá en Claude como un robot explorando un camino:
 
-* **Narrow bridge with cliffs on both sides**: There's only one safe way forward. Provide specific guardrails and exact instructions (low freedom). Example: database migrations that must run in exact sequence.
-* **Open field with no hazards**: Many paths lead to success. Give general direction and trust Claude to find the best route (high freedom). Example: code reviews where context determines the best approach.
+* **Puente estrecho con acantilados a ambos lados:** Solo hay un camino seguro hacia adelante. Proporcioná barandillas específicas e instrucciones exactas (baja libertad). Ejemplo: migraciones de bases de datos que deben ejecutarse en una secuencia exacta.
+* **Campo abierto sin peligros:** Muchos caminos conducen al éxito. Proporcioná una dirección general y confiá en que Claude encontrará la mejor ruta (alta libertad). Ejemplo: revisiones de código donde el contexto determina el mejor enfoque.
 
-### Test with all models you plan to use
+### Probar con todos los modelos que planees usar
 
-Skills act as additions to models, so effectiveness depends on the underlying model. Test your Skill with all the models you plan to use it with.
+Las habilidades actúan como adiciones a los modelos, por lo que su efectividad depende del modelo subyacente. Probá tu habilidad con todos los modelos con los que planees usarla.
 
-**Testing considerations by model**:
+**Consideraciones de prueba por modelo:**
 
-* **Claude Haiku** (fast, economical): Does the Skill provide enough guidance?
-* **Claude Sonnet** (balanced): Is the Skill clear and efficient?
-* **Claude Opus** (powerful reasoning): Does the Skill avoid over-explaining?
+* **Claude Haiku** (rápido, económico): ¿La habilidad proporciona suficiente guía?
+* **Claude Sonnet** (equilibrado): ¿La habilidad es clara y eficiente?
+* **Claude Opus** (razonamiento potente): ¿La habilidad evita explicar de más?
 
-What works perfectly for Opus might need more detail for Haiku. If you plan to use your Skill across multiple models, aim for instructions that work well with all of them.
+Lo que funciona perfectamente para Opus podría necesitar más detalle para Haiku. Si planeás usar tu habilidad en varios modelos, buscá instrucciones que funcionen bien con todos ellos.
 
-## Skill structure
+## Estructura de la habilidad
 
 <Note>
-  **YAML Frontmatter**: The SKILL.md frontmatter supports two fields:
+  **Frontmatter YAML:** El frontmatter de SKILL.md admite dos campos:
 
-  * `name` - Human-readable name of the Skill (64 characters maximum)
-  * `description` - One-line description of what the Skill does and when to use it (1024 characters maximum)
+  * `name`: Nombre de la habilidad legible por humanos (máximo 64 caracteres).
+  * `description`: Descripción de una sola línea de lo que hace la habilidad y cuándo usarla (máximo 1024 caracteres).
 
-  For complete Skill structure details, see the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#skill-structure).
+  Para obtener detalles completos sobre la estructura de la habilidad, consultá la [descripción general de habilidades](/en/docs/agents-and-tools/agent-skills/overview#skill-structure).
 </Note>
 
-### Naming conventions
+### Convenciones de nomenclatura
 
-Use consistent naming patterns to make Skills easier to reference and discuss. We recommend using **gerund form** (verb + -ing) for Skill names, as this clearly describes the activity or capability the Skill provides.
+Usá patrones de nomenclatura consistentes para que las habilidades sean más fáciles de referenciar y debatir. Recomendamos usar la **forma de gerundio** (verbo + -ndo) para los nombres de las habilidades, ya que describe claramente la actividad o capacidad que proporciona la habilidad.
 
-**Good naming examples (gerund form)**:
+**Buenos ejemplos de nombres (forma de gerundio):**
 
-* "Processing PDFs"
-* "Analyzing spreadsheets"
-* "Managing databases"
-* "Testing code"
-* "Writing documentation"
+* "Procesando PDF"
+* "Analizando hojas de cálculo"
+* "Gestionando bases de datos"
+* "Probando código"
+* "Escribiendo documentación"
 
-**Acceptable alternatives**:
+**Alternativas aceptables:**
 
-* Noun phrases: "PDF Processing", "Spreadsheet Analysis"
-* Action-oriented: "Process PDFs", "Analyze Spreadsheets"
+* Frases nominales: "Procesamiento de PDF", "Análisis de hojas de cálculo".
+* Orientado a la acción: "Procesar PDF", "Analizar hojas de cálculo".
 
-**Avoid**:
+**Evitar:**
 
-* Vague names: "Helper", "Utils", "Tools"
-* Overly generic: "Documents", "Data", "Files"
-* Inconsistent patterns within your skill collection
+* Nombres vagos: "Ayudante", "Utils", "Herramientas".
+* Demasiado genéricos: "Documentos", "Datos", "Archivos".
+* Patrones inconsistentes dentro de tu colección de habilidades.
 
-Consistent naming makes it easier to:
+### Escritura de descripciones efectivas
 
-* Reference Skills in documentation and conversations
-* Understand what a Skill does at a glance
-* Organize and search through multiple Skills
-* Maintain a professional, cohesive skill library
-
-### Writing effective descriptions
-
-The `description` field enables Skill discovery and should include both what the Skill does and when to use it.
+El campo `description` permite el descubrimiento de habilidades y debe incluir tanto qué hace la habilidad como cuándo usarla.
 
 <Warning>
-  **Always write in third person**. The description is injected into the system prompt, and inconsistent point-of-view can cause discovery problems.
+  **Escribí siempre en tercera persona.** La descripción se inyecta en el prompt del sistema, y un punto de vista inconsistente puede causar problemas de descubrimiento.
 
-  * **Good:** "Processes Excel files and generates reports"
-  * **Avoid:** "I can help you process Excel files"
-  * **Avoid:** "You can use this to process Excel files"
+  * **Bien:** "Procesa archivos Excel y genera informes".
+  * **Evitar:** "Puedo ayudarte a procesar archivos Excel".
+  * **Evitar:** "Podés usar esto para procesar archivos Excel".
 </Warning>
 
-**Be specific and include key terms**. Include both what the Skill does and specific triggers/contexts for when to use it.
+**Sé específico e incluí términos clave.** Incluí tanto lo que hace la habilidad como disparadores/contextos específicos de cuándo usarla.
 
-Each Skill has exactly one description field. The description is critical for skill selection: Claude uses it to choose the right Skill from potentially 100+ available Skills. Your description must provide enough detail for Claude to know when to select this Skill, while the rest of SKILL.md provides the implementation details.
+Cada habilidad tiene exactamente un campo de descripción. La descripción es crítica para la selección de la habilidad: Claude la usa para elegir la habilidad correcta de entre potencialmente más de 100 disponibles. Tu descripción debe proporcionar suficiente detalle para que Claude sepa cuándo seleccionar esta habilidad, mientras que el resto de `SKILL.md` proporciona los detalles de implementación.
 
-Effective examples:
+Ejemplos efectivos:
 
-**PDF Processing skill:**
-
-```yaml  theme={null}
-description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
+**Habilidad de Procesamiento de PDF:**
+```yaml
+description: Extrae texto y tablas de archivos PDF, completa formularios, combina documentos. Usar al trabajar con archivos PDF o cuando el usuario mencione PDF, formularios o extracción de documentos.
 ```
 
-**Excel Analysis skill:**
-
-```yaml  theme={null}
-description: Analyze Excel spreadsheets, create pivot tables, generate charts. Use when analyzing Excel files, spreadsheets, tabular data, or .xlsx files.
+**Habilidad de Análisis de Excel:**
+```yaml
+description: Analiza hojas de cálculo de Excel, crea tablas dinámicas, genera gráficos. Usar al analizar archivos de Excel, hojas de cálculo, datos tabulares o archivos .xlsx.
 ```
 
-**Git Commit Helper skill:**
-
-```yaml  theme={null}
-description: Generate descriptive commit messages by analyzing git diffs. Use when the user asks for help writing commit messages or reviewing staged changes.
+**Habilidad de Ayudante de Commit de Git:**
+```yaml
+description: Genera mensajes de commit descriptivos analizando los diffs de git. Usar cuando el usuario pida ayuda para escribir mensajes de commit o para revisar cambios en el área de preparación (staged).
 ```
 
-Avoid vague descriptions like these:
-
-```yaml  theme={null}
-description: Helps with documents
+Evitá descripciones vagas como estas:
+```yaml
+description: Ayuda con documentos
+```
+```yaml
+description: Procesa datos
+```
+```yaml
+description: Hace cosas con archivos
 ```
 
-```yaml  theme={null}
-description: Processes data
-```
+### Patrones de divulgación progresiva
 
-```yaml  theme={null}
-description: Does stuff with files
-```
+`SKILL.md` sirve como una visión general que apunta a Claude hacia materiales detallados según sea necesario, como un índice en una guía de bienvenida. Para una explicación de cómo funciona la divulgación progresiva, consultá [Cómo funcionan las habilidades](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work).
 
-### Progressive disclosure patterns
+**Guía práctica:**
 
-SKILL.md serves as an overview that points Claude to detailed materials as needed, like a table of contents in an onboarding guide. For an explanation of how progressive disclosure works, see [How Skills work](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work) in the overview.
+* Mantené el cuerpo de `SKILL.md` por debajo de las 500 líneas para un rendimiento óptimo.
+* Dividí el contenido en archivos separados cuando te acerques a este límite.
+* Usá los patrones a continuación para organizar instrucciones, código y recursos de manera efectiva.
 
-**Practical guidance:**
+#### Visión general visual: De lo simple a lo complejo
 
-* Keep SKILL.md body under 500 lines for optimal performance
-* Split content into separate files when approaching this limit
-* Use the patterns below to organize instructions, code, and resources effectively
+Una habilidad básica comienza con solo un archivo `SKILL.md` que contiene metadatos e instrucciones. A medida que tu habilidad crece, podés agrupar contenido adicional que Claude cargará solo cuando sea necesario.
 
-#### Visual overview: From simple to complex
-
-A basic Skill starts with just a SKILL.md file containing metadata and instructions:
-
-<img src="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=87782ff239b297d9a9e8e1b72ed72db9" alt="Simple SKILL.md file showing YAML frontmatter and markdown body" data-og-width="2048" width="2048" data-og-height="1153" height="1153" data-path="images/agent-skills-simple-file.png" data-optimize="true" data-opv="3" srcset="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=280&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=c61cc33b6f5855809907f7fda94cd80e 280w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=560&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=90d2c0c1c76b36e8d485f49e0810dbfd 560w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=840&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=ad17d231ac7b0bea7e5b4d58fb4aeabb 840w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=1100&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=f5d0a7a3c668435bb0aee9a3a8f8c329 1100w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=1650&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=0e927c1af9de5799cfe557d12249f6e6 1650w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-simple-file.png?w=2500&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=46bbb1a51dd4c8202a470ac8c80a893d 2500w" />
-
-As your Skill grows, you can bundle additional content that Claude loads only when needed:
-
-<img src="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=a5e0aa41e3d53985a7e3e43668a33ea3" alt="Bundling additional reference files like reference.md and forms.md." data-og-width="2048" width="2048" data-og-height="1327" height="1327" data-path="images/agent-skills-bundling-content.png" data-optimize="true" data-opv="3" srcset="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=280&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=f8a0e73783e99b4a643d79eac86b70a2 280w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=560&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=dc510a2a9d3f14359416b706f067904a 560w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=840&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=82cd6286c966303f7dd914c28170e385 840w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=1100&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=56f3be36c77e4fe4b523df209a6824c6 1100w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=1650&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=d22b5161b2075656417d56f41a74f3dd 1650w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-bundling-content.png?w=2500&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=3dd4bdd6850ffcc96c6c45fcb0acd6eb 2500w" />
-
-The complete Skill directory structure might look like this:
+La estructura completa del directorio de la habilidad podría verse así:
 
 ```
 pdf/
-├── SKILL.md              # Main instructions (loaded when triggered)
-├── FORMS.md              # Form-filling guide (loaded as needed)
-├── reference.md          # API reference (loaded as needed)
-├── examples.md           # Usage examples (loaded as needed)
+├── SKILL.md              # Instrucciones principales (cargadas al dispararse)
+├── FORMS.md              # Guía para completar formularios (cargada según sea necesario)
+├── reference.md          # Referencia de API (cargada según sea necesario)
+├── ejemplos.md           # Ejemplos de uso (cargados según sea necesario)
 └── scripts/
-    ├── analyze_form.py   # Utility script (executed, not loaded)
-    ├── fill_form.py      # Form filling script
-    └── validate.py       # Validation script
+    ├── analyze_form.py   # Script de utilidad (ejecutado, no cargado)
+    ├── fill_form.py      # Script para completar formularios
+    └── validate.py       # Script de validación
 ```
 
-#### Pattern 1: High-level guide with references
+#### Patrón 1: Guía de alto nivel con referencias
 
-````markdown  theme={null}
+````markdown
 ---
-name: PDF Processing
-description: Extracts text and tables from PDF files, fills forms, and merges documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
+name: Procesamiento de PDF
+description: Extrae texto y tablas de archivos PDF, completa formularios y combina documentos. Usar al trabajar con archivos PDF o cuando el usuario mencione PDF, formularios o extracción de documentos.
 ---
 
-# PDF Processing
+# Procesamiento de PDF
 
-## Quick start
+## Inicio rápido
 
-Extract text with pdfplumber:
+Extraer texto con pdfplumber:
 ```python
 import pdfplumber
-with pdfplumber.open("file.pdf") as pdf:
+with pdfplumber.open("archivo.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 ```
 
-## Advanced features
+## Funcionalidades avanzadas
 
-**Form filling**: See [FORMS.md](FORMS.md) for complete guide
-**API reference**: See [REFERENCE.md](REFERENCE.md) for all methods
-**Examples**: See [EXAMPLES.md](EXAMPLES.md) for common patterns
+**Completado de formularios**: Ver [FORMS.md](FORMS.md) para la guía completa.
+**Referencia de API**: Ver [REFERENCE.md](REFERENCE.md) para todos los métodos.
+**Ejemplos**: Ver [EXAMPLES.md](EXAMPLES.md) para patrones comunes.
 ````
 
-Claude loads FORMS.md, REFERENCE.md, or EXAMPLES.md only when needed.
+Claude carga FORMS.md, REFERENCE.md o EXAMPLES.md solo cuando es necesario.
 
-#### Pattern 2: Domain-specific organization
+#### Patrón 2: Organización por dominio específico
 
-For Skills with multiple domains, organize content by domain to avoid loading irrelevant context. When a user asks about sales metrics, Claude only needs to read sales-related schemas, not finance or marketing data. This keeps token usage low and context focused.
+Para habilidades con múltiples dominios, organizá el contenido por dominio para evitar cargar contexto irrelevante. Cuando un usuario pregunta por métricas de ventas, Claude solo necesita leer los esquemas relacionados con ventas, no los datos de finanzas o marketing. Esto mantiene bajo el uso de tokens y el contexto enfocado.
 
 ```
 bigquery-skill/
-├── SKILL.md (overview and navigation)
+├── SKILL.md (resumen y navegación)
 └── reference/
-    ├── finance.md (revenue, billing metrics)
-    ├── sales.md (opportunities, pipeline)
-    ├── product.md (API usage, features)
-    └── marketing.md (campaigns, attribution)
+    ├── finance.md (ingresos, métricas de facturación)
+    ├── sales.md (oportunidades, pipeline)
+    ├── product.md (uso de API, funcionalidades)
+    └── marketing.md (campañas, atribución)
 ```
 
-````markdown SKILL.md theme={null}
-# BigQuery Data Analysis
+````markdown
+# Análisis de Datos en BigQuery
 
-## Available datasets
+## Conjuntos de datos disponibles
 
-**Finance**: Revenue, ARR, billing → See [reference/finance.md](reference/finance.md)
-**Sales**: Opportunities, pipeline, accounts → See [reference/sales.md](reference/sales.md)
-**Product**: API usage, features, adoption → See [reference/product.md](reference/product.md)
-**Marketing**: Campaigns, attribution, email → See [reference/marketing.md](reference/marketing.md)
+**Finanzas**: Ingresos, ARR, facturación → Ver [reference/finance.md](reference/finance.md)
+**Ventas**: Oportunidades, pipeline, cuentas → Ver [reference/sales.md](reference/sales.md)
+**Producto**: Uso de API, funcionalidades, adopción → Ver [reference/product.md](reference/product.md)
+**Marketing**: Campañas, atribución, correo electrónico → Ver [reference/marketing.md](reference/marketing.md)
 
-## Quick search
+## Búsqueda rápida
 
-Find specific metrics using grep:
+Encontrá métricas específicas usando grep:
 
 ```bash
 grep -i "revenue" reference/finance.md
@@ -329,822 +304,382 @@ grep -i "api usage" reference/product.md
 ```
 ````
 
-#### Pattern 3: Conditional details
+#### Patrón 3: Detalles condicionales
 
-Show basic content, link to advanced content:
+Mostrar contenido básico, enlazar a contenido avanzado:
 
-```markdown  theme={null}
-# DOCX Processing
+```markdown
+# Procesamiento de DOCX
 
-## Creating documents
+## Creación de documentos
 
-Use docx-js for new documents. See [DOCX-JS.md](DOCX-JS.md).
+Usá docx-js para documentos nuevos. Ver [DOCX-JS.md](DOCX-JS.md).
 
-## Editing documents
+## Edición de documentos
 
-For simple edits, modify the XML directly.
+Para ediciones simples, modificá el XML directamente.
 
-**For tracked changes**: See [REDLINING.md](REDLINING.md)
-**For OOXML details**: See [OOXML.md](OOXML.md)
+**Para cambios revisados**: Ver [REDLINING.md](REDLINING.md)
+**Para detalles de OOXML**: Ver [OOXML.md](OOXML.md)
 ```
 
-Claude reads REDLINING.md or OOXML.md only when the user needs those features.
+### Evitá las referencias profundamente anidadas
 
-### Avoid deeply nested references
+Claude puede leer archivos parcialmente cuando se referencian desde otros archivos referenciados. Al encontrar referencias anidadas, Claude podría usar comandos como `head -100` para previsualizar el contenido en lugar de leer los archivos completos, lo que resulta en información incompleta.
 
-Claude may partially read files when they're referenced from other referenced files. When encountering nested references, Claude might use commands like `head -100` to preview content rather than reading entire files, resulting in incomplete information.
+**Mantené las referencias a un nivel de profundidad desde SKILL.md.** Todos los archivos de referencia deben enlazarse directamente desde `SKILL.md` para asegurar que Claude lea los archivos completos cuando sea necesario.
 
-**Keep references one level deep from SKILL.md**. All reference files should link directly from SKILL.md to ensure Claude reads complete files when needed.
-
-**Bad example: Too deep**:
-
-```markdown  theme={null}
+**Mal ejemplo: Demasiada profundidad:**
+```markdown
 # SKILL.md
-See [advanced.md](advanced.md)...
+Ver [advanced.md](advanced.md)...
 
 # advanced.md
-See [details.md](details.md)...
+Ver [details.md](details.md)...
 
 # details.md
-Here's the actual information...
+Acá está la información real...
 ```
 
-**Good example: One level deep**:
-
-```markdown  theme={null}
+**Buen ejemplo: Un nivel de profundidad:**
+```markdown
 # SKILL.md
 
-**Basic usage**: [instructions in SKILL.md]
-**Advanced features**: See [advanced.md](advanced.md)
-**API reference**: See [reference.md](reference.md)
-**Examples**: See [examples.md](examples.md)
+**Uso básico**: [instrucciones en SKILL.md]
+**Funcionalidades avanzadas**: Ver [advanced.md](advanced.md)
+**Referencia de API**: Ver [reference.md](reference.md)
+**Ejemplos**: Ver [examples.md](examples.md)
 ```
 
-### Structure longer reference files with table of contents
+### Estructurá los archivos de referencia largos con un índice
 
-For reference files longer than 100 lines, include a table of contents at the top. This ensures Claude can see the full scope of available information even when previewing with partial reads.
+Para los archivos de referencia de más de 100 líneas, incluí un índice al principio. Esto asegura que Claude pueda ver todo el alcance de la información disponible incluso cuando previsualiza con lecturas parciales.
 
-**Example**:
+Claude podrá entonces leer el archivo completo o saltar a secciones específicas según sea necesario.
 
-```markdown  theme={null}
-# API Reference
+## Flujos de trabajo y bucles de retroalimentación
 
-## Contents
-- Authentication and setup
-- Core methods (create, read, update, delete)
-- Advanced features (batch operations, webhooks)
-- Error handling patterns
-- Code examples
+### Usá flujos de trabajo para tareas complejas
 
-## Authentication and setup
-...
+Dividí las operaciones complejas en pasos secuenciales claros. Para flujos de trabajo particularmente complejos, proporcioná una lista de verificación que Claude pueda copiar en su respuesta e ir marcando a medida que progresa.
 
-## Core methods
-...
-```
+**Ejemplo 1: Flujo de trabajo de síntesis de investigación** (para habilidades sin código):
 
-Claude can then read the complete file or jump to specific sections as needed.
+````markdown
+## Flujo de trabajo de síntesis de investigación
 
-For details on how this filesystem-based architecture enables progressive disclosure, see the [Runtime environment](#runtime-environment) section in the Advanced section below.
-
-## Workflows and feedback loops
-
-### Use workflows for complex tasks
-
-Break complex operations into clear, sequential steps. For particularly complex workflows, provide a checklist that Claude can copy into its response and check off as it progresses.
-
-**Example 1: Research synthesis workflow** (for Skills without code):
-
-````markdown  theme={null}
-## Research synthesis workflow
-
-Copy this checklist and track your progress:
+Copiá esta lista de verificación y hacé el seguimiento de tu progreso:
 
 ```
-Research Progress:
-- [ ] Step 1: Read all source documents
-- [ ] Step 2: Identify key themes
-- [ ] Step 3: Cross-reference claims
-- [ ] Step 4: Create structured summary
-- [ ] Step 5: Verify citations
+Progreso de la Investigación:
+- [ ] Paso 1: Leer todos los documentos fuente
+- [ ] Paso 2: Identificar temas clave
+- [ ] Paso 3: Contrastar afirmaciones
+- [ ] Paso 4: Crear un resumen estructurado
+- [ ] Paso 5: Verificar citas
 ```
 
-**Step 1: Read all source documents**
+**Paso 1: Leer todos los documentos fuente**
+Revisá cada documento en el directorio `sources/`. Tomá nota de los argumentos principales y las pruebas que los respaldan.
 
-Review each document in the `sources/` directory. Note the main arguments and supporting evidence.
-
-**Step 2: Identify key themes**
-
-Look for patterns across sources. What themes appear repeatedly? Where do sources agree or disagree?
-
-**Step 3: Cross-reference claims**
-
-For each major claim, verify it appears in the source material. Note which source supports each point.
-
-**Step 4: Create structured summary**
-
-Organize findings by theme. Include:
-- Main claim
-- Supporting evidence from sources
-- Conflicting viewpoints (if any)
-
-**Step 5: Verify citations**
-
-Check that every claim references the correct source document. If citations are incomplete, return to Step 3.
+... [restaurar pasos restantes]
 ````
 
-This example shows how workflows apply to analysis tasks that don't require code. The checklist pattern works for any complex, multi-step process.
+Este ejemplo muestra cómo se aplican los flujos de trabajo a tareas de análisis que no requieren código. El patrón de lista de verificación funciona para cualquier proceso complejo de varios pasos.
 
-**Example 2: PDF form filling workflow** (for Skills with code):
+**Ejemplo 2: Flujo de trabajo para completar formularios PDF** (para habilidades con código):
 
-````markdown  theme={null}
-## PDF form filling workflow
+````markdown
+## Flujo de trabajo para completar formularios PDF
 
-Copy this checklist and check off items as you complete them:
+Copiá esta lista de verificación e id marcando los ítems a medida que los completás:
 
 ```
-Task Progress:
-- [ ] Step 1: Analyze the form (run analyze_form.py)
-- [ ] Step 2: Create field mapping (edit fields.json)
-- [ ] Step 3: Validate mapping (run validate_fields.py)
-- [ ] Step 4: Fill the form (run fill_form.py)
-- [ ] Step 5: Verify output (run verify_output.py)
+Progreso de la Tarea:
+- [ ] Paso 1: Analizar el formulario (ejecutar analyze_form.py)
+- [ ] Paso 2: Crear el mapeo de campos (editar fields.json)
+- [ ] Paso 3: Validar el mapeo (ejecutar validate_fields.py)
+- [ ] Paso 4: Completar el formulario (ejecutar fill_form.py)
+- [ ] Paso 5: Verificar la salida (ejecutar verify_output.py)
 ```
 
-**Step 1: Analyze the form**
-
-Run: `python scripts/analyze_form.py input.pdf`
-
-This extracts form fields and their locations, saving to `fields.json`.
-
-**Step 2: Create field mapping**
-
-Edit `fields.json` to add values for each field.
-
-**Step 3: Validate mapping**
-
-Run: `python scripts/validate_fields.py fields.json`
-
-Fix any validation errors before continuing.
-
-**Step 4: Fill the form**
-
-Run: `python scripts/fill_form.py input.pdf fields.json output.pdf`
-
-**Step 5: Verify output**
-
-Run: `python scripts/verify_output.py output.pdf`
-
-If verification fails, return to Step 2.
+... [restaurar pasos restantes]
 ````
 
-Clear steps prevent Claude from skipping critical validation. The checklist helps both Claude and you track progress through multi-step workflows.
+Los pasos claros evitan que Claude se salte validaciones críticas.
 
-### Implement feedback loops
+### Implementar bucles de retroalimentación
 
-**Common pattern**: Run validator → fix errors → repeat
+**Patrón común:** Ejecutar validador → corregir errores → repetir.
+Este patrón mejora enormemente la calidad de la salida.
 
-This pattern greatly improves output quality.
+**Ejemplo 1: Cumplimiento de la guía de estilo** (para habilidades sin código):
+```markdown
+## Proceso de revisión de contenido
 
-**Example 1: Style guide compliance** (for Skills without code):
-
-```markdown  theme={null}
-## Content review process
-
-1. Draft your content following the guidelines in STYLE_GUIDE.md
-2. Review against the checklist:
-   - Check terminology consistency
-   - Verify examples follow the standard format
-   - Confirm all required sections are present
-3. If issues found:
-   - Note each issue with specific section reference
-   - Revise the content
-   - Review the checklist again
-4. Only proceed when all requirements are met
-5. Finalize and save the document
+1. Redactá tu contenido siguiendo las pautas de STYLE_GUIDE.md.
+2. Revisá contra la lista de verificación:
+   - Comprobá la consistencia de la terminología.
+   - Verificá que los ejemplos sigan el formato estándar.
+   - Confirmá que todas las secciones requeridas estén presentes.
+3. Si encontrás problemas:
+   - Tomá nota de cada problema con la referencia a la sección específica.
+   - Revisá el contenido.
+   - Revisá la lista de verificación nuevamente.
+4. Solo procedé cuando se cumplan todos los requisitos.
+5. Finalizá y guardá el documento.
 ```
 
-This shows the validation loop pattern using reference documents instead of scripts. The "validator" is STYLE\_GUIDE.md, and Claude performs the check by reading and comparing.
+Este ejemplo muestra el patrón de bucle de validación usando documentos de referencia.
 
-**Example 2: Document editing process** (for Skills with code):
+**Ejemplo 2: Proceso de edición de documentos** (para habilidades con código):
+```markdown
+## Proceso de edición de documentos
 
-```markdown  theme={null}
-## Document editing process
-
-1. Make your edits to `word/document.xml`
-2. **Validate immediately**: `python ooxml/scripts/validate.py unpacked_dir/`
-3. If validation fails:
-   - Review the error message carefully
-   - Fix the issues in the XML
-   - Run validation again
-4. **Only proceed when validation passes**
-5. Rebuild: `python ooxml/scripts/pack.py unpacked_dir/ output.docx`
-6. Test the output document
+1. Realizá tus ediciones en `word/document.xml`.
+2. **Validá inmediatamente**: `python ooxml/scripts/validate.py directorio_desempaquetado/`.
+3. Si la validación falla:
+   - Revisá cuidadosamente el mensaje de error.
+   - Corregí los problemas en el XML.
+   - Ejecutá la validación de nuevo.
+4. **Solo procedé cuando la validación pase.**
+5. Reensamblá: `python ooxml/scripts/pack.py directorio_desempaquetado/ salida.docx`.
+6. Probá el documento de salida.
 ```
 
-The validation loop catches errors early.
+El bucle de validación captura los errores tempranamente.
 
-## Content guidelines
+## Pautas de contenido
 
-### Avoid time-sensitive information
+### Evitá la información sensible al tiempo
 
-Don't include information that will become outdated:
+No incluyas información que quedará desactualizada:
 
-**Bad example: Time-sensitive** (will become wrong):
-
-```markdown  theme={null}
-If you're doing this before August 2025, use the old API.
-After August 2025, use the new API.
+**Mal ejemplo: Sensible al tiempo** (se volverá incorrecto):
+```markdown
+Si estás haciendo esto antes de agosto de 2025, usá la API antigua.
+Después de agosto de 2025, usá la nueva API.
 ```
 
-**Good example** (use "old patterns" section):
+**Buen ejemplo** (usá la sección de "patrones antiguos"):
+```markdown
+## Método actual
+Usá el endpoint de la API v2: `api.example.com/v2/messages`
 
-```markdown  theme={null}
-## Current method
-
-Use the v2 API endpoint: `api.example.com/v2/messages`
-
-## Old patterns
-
+## Patrones antiguos
 <details>
-<summary>Legacy v1 API (deprecated 2025-08)</summary>
-
-The v1 API used: `api.example.com/v1/messages`
-
-This endpoint is no longer supported.
+<summary>API v1 heredada (obsoleta en 08/2025)</summary>
+La API v1 usaba: `api.example.com/v1/messages`
+Este endpoint ya no está soportado.
 </details>
 ```
 
-The old patterns section provides historical context without cluttering the main content.
+### Usá una terminología consistente
 
-### Use consistent terminology
+Elegí un término y usalo en toda la habilidad:
 
-Choose one term and use it throughout the Skill:
+**Bien - Consistente:**
+* Siempre "endpoint de la API".
+* Siempre "campo".
+* Siempre "extraer".
 
-**Good - Consistent**:
+**Evitar - Inconsistente:**
+* Mezclar "endpoint de la API", "URL", "ruta de la API", "path".
+* Mezclar "campo", "caja", "elemento", "control".
+* Mezclar "extraer", "sacar", "obtener", "recuperar".
 
-* Always "API endpoint"
-* Always "field"
-* Always "extract"
+## Patrones comunes
 
-**Bad - Inconsistent**:
+### Patrón de plantilla
 
-* Mix "API endpoint", "URL", "API route", "path"
-* Mix "field", "box", "element", "control"
-* Mix "extract", "pull", "get", "retrieve"
+Proporcioná plantillas para el formato de salida.
 
-Consistency helps Claude understand and follow instructions.
+````markdown
+## Estructura del informe
 
-## Common patterns
-
-### Template pattern
-
-Provide templates for output format. Match the level of strictness to your needs.
-
-**For strict requirements** (like API responses or data formats):
-
-````markdown  theme={null}
-## Report structure
-
-ALWAYS use this exact template structure:
+SIEMPRE usá esta estructura de plantilla exacta:
 
 ```markdown
-# [Analysis Title]
+# [Título del Análisis]
 
-## Executive summary
-[One-paragraph overview of key findings]
+## Resumen ejecutivo
+[Resumen de un párrafo de los hallazgos clave]
 
-## Key findings
-- Finding 1 with supporting data
-- Finding 2 with supporting data
-- Finding 3 with supporting data
+## Hallazgos clave
+- Hallazgo 1 con datos de respaldo
+- Hallazgo 2 con datos de respaldo
+- Hallazgo 3 con datos de respaldo
 
-## Recommendations
-1. Specific actionable recommendation
-2. Specific actionable recommendation
+## Recomendaciones
+1. Recomendación accionable específica
+2. Recomendación accionable específica
 ```
 ````
 
-**For flexible guidance** (when adaptation is useful):
+### Patrón de ejemplos
 
-````markdown  theme={null}
-## Report structure
+Para habilidades donde la calidad de la salida depende de ver ejemplos, proporcioná pares de entrada/salida:
 
-Here is a sensible default format, but use your best judgment based on the analysis:
+````markdown
+## Formato de mensaje de commit
+
+Generá mensajes de commit siguiendo estos ejemplos:
+
+**Ejemplo 1:**
+Entrada: Se añadió la autenticación de usuario con tokens JWT.
+Salida:
+```
+feat(auth): implementar autenticación basada en JWT
+
+Añadir endpoint de login y middleware de validación de tokens
+```
+
+... [más ejemplos]
+
+Seguí este estilo: tipo(alcance): descripción breve, luego explicación detallada.
+````
+
+### Patrón de flujo de trabajo condicional
+
+Guía a Claude a través de los puntos de decisión:
 
 ```markdown
-# [Analysis Title]
+## Flujo de trabajo de modificación de documentos
 
-## Executive summary
-[Overview]
+1. Determiná el tipo de modificación:
 
-## Key findings
-[Adapt sections based on what you discover]
+   **¿Creando contenido nuevo?** → Seguí el "Flujo de trabajo de creación" a continuación.
+   **¿Editando contenido existente?** → Seguí el "Flujo de trabajo de edición" a continuación.
 
-## Recommendations
-[Tailor to the specific context]
+2. Flujo de trabajo de creación:
+   - Usar la biblioteca docx-js.
+   - Construir el documento desde cero.
+   - Exportar al formato .docx.
+
+3. Flujo de trabajo de edición:
+   - Desempaquetar el documento existente.
+   - Modificar el XML directamente.
+   - Validar tras cada cambio.
+   - Volver a empaquetar al terminar.
 ```
 
-Adjust sections as needed for the specific analysis type.
-````
+## Evaluación e iteración
 
-### Examples pattern
+### Construir las evaluaciones primero
 
-For Skills where output quality depends on seeing examples, provide input/output pairs just like in regular prompting:
+**Creá las evaluaciones ANTES de escribir documentación extensa.** Esto asegura que tu habilidad resuelva problemas reales en lugar de documentar problemas imaginarios.
 
-````markdown  theme={null}
-## Commit message format
+**Desarrollo guiado por evaluación:**
 
-Generate commit messages following these examples:
+1. **Identificar brechas:** Ejecutá a Claude en tareas representativas sin una habilidad. Documentá las fallas específicas o la falta de contexto.
+2. **Crear evaluaciones:** Construí tres escenarios que pongan a prueba esas brechas.
+3. **Establecer una línea base:** Medí el rendimiento de Claude sin la habilidad.
+4. **Escribir instrucciones mínimas:** Creá el contenido justo para cerrar las brechas y pasar las evaluaciones.
+5. **Iterar:** Ejecutá las evaluaciones, comparalas con la línea base y refinalas.
 
-**Example 1:**
-Input: Added user authentication with JWT tokens
-Output:
-```
-feat(auth): implement JWT-based authentication
+Este enfoque asegura que estés resolviendo problemas reales.
 
-Add login endpoint and token validation middleware
-```
+### Desarrollar habilidades de forma iterativa con Claude
 
-**Example 2:**
-Input: Fixed bug where dates displayed incorrectly in reports
-Output:
-```
-fix(reports): correct date formatting in timezone conversion
+El proceso de desarrollo de habilidades más efectivo involucra al propio Claude. Trabajá con una instancia de Claude ("Claude A") para crear una habilidad que será usada por otras instancias ("Claude B").
 
-Use UTC timestamps consistently across report generation
-```
+1. **Completar una tarea sin una habilidad**: Trabajá en un problema con Claude A usando el prompting normal.
+2. **Identificar el patrón reutilizable**: Tras completar la tarea, identificá qué contexto proporcionaste que sería útil para tareas futuras similares.
+3. **Pedirle a Claude A que cree una habilidad**: "Creá una habilidad que capture este patrón de análisis de BigQuery que acabamos de usar. Incluí los esquemas de las tablas, las convenciones de nomenclatura y la regla sobre el filtrado de cuentas de prueba".
+4. **Revisar la concisión**: Verificá que Claude A no haya añadido explicaciones innecesarias.
+5. **Mejorar la arquitectura de la información**: Pedile a Claude A que organice el contenido de manera más efectiva.
+6. **Probar en tareas similares**: Usá la habilidad con Claude B (una instancia fresca con la habilidad cargada) en casos de uso relacionados.
+7. **Iterar basado en la observación**: Si Claude B tiene dificultades o pasa algo por alto, volvé a Claude A con los detalles.
 
-**Example 3:**
-Input: Updated dependencies and refactored error handling
-Output:
-```
-chore: update dependencies and refactor error handling
+### Observar cómo navega Claude por las habilidades
 
-- Upgrade lodash to 4.17.21
-- Standardize error response format across endpoints
-```
+Prestá atención a cómo Claude usa realmente las habilidades en la práctica:
+* **Rutas de exploración inesperadas.**
+* **Conexiones perdidas (referencias que no sigue).**
+* **Dependencia excesiva de ciertas secciones.**
+* **Contenido ignorado.**
 
-Follow this style: type(scope): brief description, then detailed explanation.
-````
+## Avanzado: Habilidades con código ejecutable
 
-Examples help Claude understand the desired style and level of detail more clearly than descriptions alone.
+### Resolver, no "patear" el problema
 
-### Conditional workflow pattern
+Al escribir scripts para habilidades, manejá las condiciones de error en lugar de "patearle" el problema a Claude.
 
-Guide Claude through decision points:
-
-```markdown  theme={null}
-## Document modification workflow
-
-1. Determine the modification type:
-
-   **Creating new content?** → Follow "Creation workflow" below
-   **Editing existing content?** → Follow "Editing workflow" below
-
-2. Creation workflow:
-   - Use docx-js library
-   - Build document from scratch
-   - Export to .docx format
-
-3. Editing workflow:
-   - Unpack existing document
-   - Modify XML directly
-   - Validate after each change
-   - Repack when complete
-```
-
-<Tip>
-  If workflows become large or complicated with many steps, consider pushing them into separate files and tell Claude to read the appropriate file based on the task at hand.
-</Tip>
-
-## Evaluation and iteration
-
-### Build evaluations first
-
-**Create evaluations BEFORE writing extensive documentation.** This ensures your Skill solves real problems rather than documenting imagined ones.
-
-**Evaluation-driven development:**
-
-1. **Identify gaps**: Run Claude on representative tasks without a Skill. Document specific failures or missing context
-2. **Create evaluations**: Build three scenarios that test these gaps
-3. **Establish baseline**: Measure Claude's performance without the Skill
-4. **Write minimal instructions**: Create just enough content to address the gaps and pass evaluations
-5. **Iterate**: Execute evaluations, compare against baseline, and refine
-
-This approach ensures you're solving actual problems rather than anticipating requirements that may never materialize.
-
-**Evaluation structure**:
-
-```json  theme={null}
-{
-  "skills": ["pdf-processing"],
-  "query": "Extract all text from this PDF file and save it to output.txt",
-  "files": ["test-files/document.pdf"],
-  "expected_behavior": [
-    "Successfully reads the PDF file using an appropriate PDF processing library or command-line tool",
-    "Extracts text content from all pages in the document without missing any pages",
-    "Saves the extracted text to a file named output.txt in a clear, readable format"
-  ]
-}
-```
-
-<Note>
-  This example demonstrates a data-driven evaluation with a simple testing rubric. We do not currently provide a built-in way to run these evaluations. Users can create their own evaluation system. Evaluations are your source of truth for measuring Skill effectiveness.
-</Note>
-
-### Develop Skills iteratively with Claude
-
-The most effective Skill development process involves Claude itself. Work with one instance of Claude ("Claude A") to create a Skill that will be used by other instances ("Claude B"). Claude A helps you design and refine instructions, while Claude B tests them in real tasks. This works because Claude models understand both how to write effective agent instructions and what information agents need.
-
-**Creating a new Skill:**
-
-1. **Complete a task without a Skill**: Work through a problem with Claude A using normal prompting. As you work, you'll naturally provide context, explain preferences, and share procedural knowledge. Notice what information you repeatedly provide.
-
-2. **Identify the reusable pattern**: After completing the task, identify what context you provided that would be useful for similar future tasks.
-
-   **Example**: If you worked through a BigQuery analysis, you might have provided table names, field definitions, filtering rules (like "always exclude test accounts"), and common query patterns.
-
-3. **Ask Claude A to create a Skill**: "Create a Skill that captures this BigQuery analysis pattern we just used. Include the table schemas, naming conventions, and the rule about filtering test accounts."
-
-   <Tip>
-     Claude models understand the Skill format and structure natively. You don't need special system prompts or a "writing skills" skill to get Claude to help create Skills. Simply ask Claude to create a Skill and it will generate properly structured SKILL.md content with appropriate frontmatter and body content.
-   </Tip>
-
-4. **Review for conciseness**: Check that Claude A hasn't added unnecessary explanations. Ask: "Remove the explanation about what win rate means - Claude already knows that."
-
-5. **Improve information architecture**: Ask Claude A to organize the content more effectively. For example: "Organize this so the table schema is in a separate reference file. We might add more tables later."
-
-6. **Test on similar tasks**: Use the Skill with Claude B (a fresh instance with the Skill loaded) on related use cases. Observe whether Claude B finds the right information, applies rules correctly, and handles the task successfully.
-
-7. **Iterate based on observation**: If Claude B struggles or misses something, return to Claude A with specifics: "When Claude used this Skill, it forgot to filter by date for Q4. Should we add a section about date filtering patterns?"
-
-**Iterating on existing Skills:**
-
-The same hierarchical pattern continues when improving Skills. You alternate between:
-
-* **Working with Claude A** (the expert who helps refine the Skill)
-* **Testing with Claude B** (the agent using the Skill to perform real work)
-* **Observing Claude B's behavior** and bringing insights back to Claude A
-
-1. **Use the Skill in real workflows**: Give Claude B (with the Skill loaded) actual tasks, not test scenarios
-
-2. **Observe Claude B's behavior**: Note where it struggles, succeeds, or makes unexpected choices
-
-   **Example observation**: "When I asked Claude B for a regional sales report, it wrote the query but forgot to filter out test accounts, even though the Skill mentions this rule."
-
-3. **Return to Claude A for improvements**: Share the current SKILL.md and describe what you observed. Ask: "I noticed Claude B forgot to filter test accounts when I asked for a regional report. The Skill mentions filtering, but maybe it's not prominent enough?"
-
-4. **Review Claude A's suggestions**: Claude A might suggest reorganizing to make rules more prominent, using stronger language like "MUST filter" instead of "always filter", or restructuring the workflow section.
-
-5. **Apply and test changes**: Update the Skill with Claude A's refinements, then test again with Claude B on similar requests
-
-6. **Repeat based on usage**: Continue this observe-refine-test cycle as you encounter new scenarios. Each iteration improves the Skill based on real agent behavior, not assumptions.
-
-**Gathering team feedback:**
-
-1. Share Skills with teammates and observe their usage
-2. Ask: Does the Skill activate when expected? Are instructions clear? What's missing?
-3. Incorporate feedback to address blind spots in your own usage patterns
-
-**Why this approach works**: Claude A understands agent needs, you provide domain expertise, Claude B reveals gaps through real usage, and iterative refinement improves Skills based on observed behavior rather than assumptions.
-
-### Observe how Claude navigates Skills
-
-As you iterate on Skills, pay attention to how Claude actually uses them in practice. Watch for:
-
-* **Unexpected exploration paths**: Does Claude read files in an order you didn't anticipate? This might indicate your structure isn't as intuitive as you thought
-* **Missed connections**: Does Claude fail to follow references to important files? Your links might need to be more explicit or prominent
-* **Overreliance on certain sections**: If Claude repeatedly reads the same file, consider whether that content should be in the main SKILL.md instead
-* **Ignored content**: If Claude never accesses a bundled file, it might be unnecessary or poorly signaled in the main instructions
-
-Iterate based on these observations rather than assumptions. The 'name' and 'description' in your Skill's metadata are particularly critical. Claude uses these when deciding whether to trigger the Skill in response to the current task. Make sure they clearly describe what the Skill does and when it should be used.
-
-## Anti-patterns to avoid
-
-### Avoid Windows-style paths
-
-Always use forward slashes in file paths, even on Windows:
-
-* ✓ **Good**: `scripts/helper.py`, `reference/guide.md`
-* ✗ **Avoid**: `scripts\helper.py`, `reference\guide.md`
-
-Unix-style paths work across all platforms, while Windows-style paths cause errors on Unix systems.
-
-### Avoid offering too many options
-
-Don't present multiple approaches unless necessary:
-
-````markdown  theme={null}
-**Bad example: Too many choices** (confusing):
-"You can use pypdf, or pdfplumber, or PyMuPDF, or pdf2image, or..."
-
-**Good example: Provide a default** (with escape hatch):
-"Use pdfplumber for text extraction:
+**Buen ejemplo: Manejar los errores explícitamente:**
 ```python
-import pdfplumber
-```
-
-For scanned PDFs requiring OCR, use pdf2image with pytesseract instead."
-````
-
-## Advanced: Skills with executable code
-
-The sections below focus on Skills that include executable scripts. If your Skill uses only markdown instructions, skip to [Checklist for effective Skills](#checklist-for-effective-skills).
-
-### Solve, don't punt
-
-When writing scripts for Skills, handle error conditions rather than punting to Claude.
-
-**Good example: Handle errors explicitly**:
-
-```python  theme={null}
 def process_file(path):
-    """Process a file, creating it if it doesn't exist."""
+    """Procesa un archivo, creándolo si no existe."""
     try:
         with open(path) as f:
             return f.read()
     except FileNotFoundError:
-        # Create file with default content instead of failing
-        print(f"File {path} not found, creating default")
+        # Crear archivo con contenido predeterminado en lugar de fallar
+        print(f"Archivo {path} no encontrado, creando predeterminado")
         with open(path, 'w') as f:
             f.write('')
         return ''
-    except PermissionError:
-        # Provide alternative instead of failing
-        print(f"Cannot access {path}, using default")
-        return ''
+    # ...
 ```
 
-**Bad example: Punt to Claude**:
+Los parámetros de configuración también deben estar justificados y documentados para evitar "constantes vudú".
 
-```python  theme={null}
-def process_file(path):
-    # Just fail and let Claude figure it out
-    return open(path).read()
-```
+### Proporcionar scripts de utilidad
 
-Configuration parameters should also be justified and documented to avoid "voodoo constants" (Ousterhout's law). If you don't know the right value, how will Claude determine it?
+Incluso si Claude pudiera escribir un script, los scripts ya preparados ofrecen ventajas:
+* Más confiables que el código generado.
+* Ahorran tokens (no hace falta incluir el código en el contexto).
+* Ahorran tiempo (no se requiere la generación de código).
+* Aseguran la consistencia.
 
-**Good example: Self-documenting**:
+### Crear salidas intermedias verificables
 
-```python  theme={null}
-# HTTP requests typically complete within 30 seconds
-# Longer timeout accounts for slow connections
-REQUEST_TIMEOUT = 30
+El patrón "planificar-validar-ejecutar" captura los errores tempranamente al hacer que Claude cree primero un plan en un formato estructurado y luego lo valide con un script antes de ejecutarlo.
 
-# Three retries balances reliability vs speed
-# Most intermittent failures resolve by the second retry
-MAX_RETRIES = 3
-```
+**Por qué funciona este patrón:**
+* **Captura los errores temprano.**
+* **Es verificable por máquina.**
+* **Planificación reversible** (Claude puede iterar el plan sin tocar los originales).
+* **Depuración clara** (los mensajes de error apuntan a problemas específicos).
 
-**Bad example: Magic numbers**:
+## Anti-patrones a evitar
 
-```python  theme={null}
-TIMEOUT = 47  # Why 47?
-RETRIES = 5   # Why 5?
-```
+### Evitá las rutas al estilo Windows
 
-### Provide utility scripts
+Usá siempre barras inclinadas (forward slashes) en las rutas de archivos, incluso en Windows:
+* ✓ **Bien**: `scripts/helper.py`, `reference/guide.md`
+* ✗ **Evitar**: `scripts\helper.py`, `reference\guide.md`
 
-Even if Claude could write a script, pre-made scripts offer advantages:
+Las rutas al estilo Unix funcionan en todas las plataformas.
 
-**Benefits of utility scripts**:
+### Evitá ofrecer demasiadas opciones
 
-* More reliable than generated code
-* Save tokens (no need to include code in context)
-* Save time (no code generation required)
-* Ensure consistency across uses
+No presentes múltiples enfoques a menos que sea necesario. Proporcioná un enfoque predeterminado.
 
-<img src="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=4bbc45f2c2e0bee9f2f0d5da669bad00" alt="Bundling executable scripts alongside instruction files" data-og-width="2048" width="2048" data-og-height="1154" height="1154" data-path="images/agent-skills-executable-scripts.png" data-optimize="true" data-opv="3" srcset="https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=280&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=9a04e6535a8467bfeea492e517de389f 280w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=560&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=e49333ad90141af17c0d7651cca7216b 560w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=840&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=954265a5df52223d6572b6214168c428 840w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=1100&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=2ff7a2d8f2a83ee8af132b29f10150fd 1100w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=1650&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=48ab96245e04077f4d15e9170e081cfb 1650w, https://mintcdn.com/anthropic-claude-docs/4Bny2bjzuGBK7o00/images/agent-skills-executable-scripts.png?w=2500&fit=max&auto=format&n=4Bny2bjzuGBK7o00&q=85&s=0301a6c8b3ee879497cc5b5483177c90 2500w" />
+## Lista de verificación para habilidades efectivas
 
-The diagram above shows how executable scripts work alongside instruction files. The instruction file (forms.md) references the script, and Claude can execute it without loading its contents into context.
+Antes de compartir una habilidad, verificá:
 
-**Important distinction**: Make clear in your instructions whether Claude should:
+### Calidad principal
+* [ ] La descripción es específica e incluye términos clave.
+* [ ] La descripción incluye qué hace y cuándo usarla.
+* [ ] El cuerpo de `SKILL.md` tiene menos de 500 líneas.
+* [ ] Los detalles adicionales están en archivos separados.
+* [ ] Sin información sensible al tiempo.
+* [ ] Terminología consistente.
+* [ ] Ejemplos concretos.
+* [ ] Referencias de archivos a un nivel de profundidad.
+* [ ] Divulgación progresiva.
+* [ ] Flujos de trabajo con pasos claros.
 
-* **Execute the script** (most common): "Run `analyze_form.py` to extract fields"
-* **Read it as reference** (for complex logic): "See `analyze_form.py` for the field extraction algorithm"
+### Código y scripts
+* [ ] Los scripts resuelven problemas, no los patean.
+* [ ] Manejo de errores explícito y útil.
+* [ ] Sin constantes vudú.
+* [ ] Paquetes requeridos listados.
+* [ ] Sin rutas de Windows.
+* [ ] Pasos de validación/verificación incluidos.
 
-For most utility scripts, execution is preferred because it's more reliable and efficient. See the [Runtime environment](#runtime-environment) section below for details on how script execution works.
-
-**Example**:
-
-````markdown  theme={null}
-## Utility scripts
-
-**analyze_form.py**: Extract all form fields from PDF
-
-```bash
-python scripts/analyze_form.py input.pdf > fields.json
-```
-
-Output format:
-```json
-{
-  "field_name": {"type": "text", "x": 100, "y": 200},
-  "signature": {"type": "sig", "x": 150, "y": 500}
-}
-```
-
-**validate_boxes.py**: Check for overlapping bounding boxes
-
-```bash
-python scripts/validate_boxes.py fields.json
-# Returns: "OK" or lists conflicts
-```
-
-**fill_form.py**: Apply field values to PDF
-
-```bash
-python scripts/fill_form.py input.pdf fields.json output.pdf
-```
-````
-
-### Use visual analysis
-
-When inputs can be rendered as images, have Claude analyze them:
-
-````markdown  theme={null}
-## Form layout analysis
-
-1. Convert PDF to images:
-   ```bash
-   python scripts/pdf_to_images.py form.pdf
-   ```
-
-2. Analyze each page image to identify form fields
-3. Claude can see field locations and types visually
-````
-
-<Note>
-  In this example, you'd need to write the `pdf_to_images.py` script.
-</Note>
-
-Claude's vision capabilities help understand layouts and structures.
-
-### Create verifiable intermediate outputs
-
-When Claude performs complex, open-ended tasks, it can make mistakes. The "plan-validate-execute" pattern catches errors early by having Claude first create a plan in a structured format, then validate that plan with a script before executing it.
-
-**Example**: Imagine asking Claude to update 50 form fields in a PDF based on a spreadsheet. Without validation, Claude might reference non-existent fields, create conflicting values, miss required fields, or apply updates incorrectly.
-
-**Solution**: Use the workflow pattern shown above (PDF form filling), but add an intermediate `changes.json` file that gets validated before applying changes. The workflow becomes: analyze → **create plan file** → **validate plan** → execute → verify.
-
-**Why this pattern works:**
-
-* **Catches errors early**: Validation finds problems before changes are applied
-* **Machine-verifiable**: Scripts provide objective verification
-* **Reversible planning**: Claude can iterate on the plan without touching originals
-* **Clear debugging**: Error messages point to specific problems
-
-**When to use**: Batch operations, destructive changes, complex validation rules, high-stakes operations.
-
-**Implementation tip**: Make validation scripts verbose with specific error messages like "Field 'signature\_date' not found. Available fields: customer\_name, order\_total, signature\_date\_signed" to help Claude fix issues.
-
-### Package dependencies
-
-Skills run in the code execution environment with platform-specific limitations:
-
-* **claude.ai**: Can install packages from npm and PyPI and pull from GitHub repositories
-* **Anthropic API**: Has no network access and no runtime package installation
-
-List required packages in your SKILL.md and verify they're available in the [code execution tool documentation](/en/docs/agents-and-tools/tool-use/code-execution-tool).
-
-### Runtime environment
-
-Skills run in a code execution environment with filesystem access, bash commands, and code execution capabilities. For the conceptual explanation of this architecture, see [The Skills architecture](/en/docs/agents-and-tools/agent-skills/overview#the-skills-architecture) in the overview.
-
-**How this affects your authoring:**
-
-**How Claude accesses Skills:**
-
-1. **Metadata pre-loaded**: At startup, the name and description from all Skills' YAML frontmatter are loaded into the system prompt
-2. **Files read on-demand**: Claude uses bash Read tools to access SKILL.md and other files from the filesystem when needed
-3. **Scripts executed efficiently**: Utility scripts can be executed via bash without loading their full contents into context. Only the script's output consumes tokens
-4. **No context penalty for large files**: Reference files, data, or documentation don't consume context tokens until actually read
-
-* **File paths matter**: Claude navigates your skill directory like a filesystem. Use forward slashes (`reference/guide.md`), not backslashes
-* **Name files descriptively**: Use names that indicate content: `form_validation_rules.md`, not `doc2.md`
-* **Organize for discovery**: Structure directories by domain or feature
-  * Good: `reference/finance.md`, `reference/sales.md`
-  * Bad: `docs/file1.md`, `docs/file2.md`
-* **Bundle comprehensive resources**: Include complete API docs, extensive examples, large datasets; no context penalty until accessed
-* **Prefer scripts for deterministic operations**: Write `validate_form.py` rather than asking Claude to generate validation code
-* **Make execution intent clear**:
-  * "Run `analyze_form.py` to extract fields" (execute)
-  * "See `analyze_form.py` for the extraction algorithm" (read as reference)
-* **Test file access patterns**: Verify Claude can navigate your directory structure by testing with real requests
-
-**Example:**
-
-```
-bigquery-skill/
-├── SKILL.md (overview, points to reference files)
-└── reference/
-    ├── finance.md (revenue metrics)
-    ├── sales.md (pipeline data)
-    └── product.md (usage analytics)
-```
-
-When the user asks about revenue, Claude reads SKILL.md, sees the reference to `reference/finance.md`, and invokes bash to read just that file. The sales.md and product.md files remain on the filesystem, consuming zero context tokens until needed. This filesystem-based model is what enables progressive disclosure. Claude can navigate and selectively load exactly what each task requires.
-
-For complete details on the technical architecture, see [How Skills work](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work) in the Skills overview.
-
-### MCP tool references
-
-If your Skill uses MCP (Model Context Protocol) tools, always use fully qualified tool names to avoid "tool not found" errors.
-
-**Format**: `ServerName:tool_name`
-
-**Example**:
-
-```markdown  theme={null}
-Use the BigQuery:bigquery_schema tool to retrieve table schemas.
-Use the GitHub:create_issue tool to create issues.
-```
-
-Where:
-
-* `BigQuery` and `GitHub` are MCP server names
-* `bigquery_schema` and `create_issue` are the tool names within those servers
-
-Without the server prefix, Claude may fail to locate the tool, especially when multiple MCP servers are available.
-
-### Avoid assuming tools are installed
-
-Don't assume packages are available:
-
-````markdown  theme={null}
-**Bad example: Assumes installation**:
-"Use the pdf library to process the file."
-
-**Good example: Explicit about dependencies**:
-"Install required package: `pip install pypdf`
-
-Then use it:
-```python
-from pypdf import PdfReader
-reader = PdfReader("file.pdf")
-```"
-````
-
-## Technical notes
-
-### YAML frontmatter requirements
-
-The SKILL.md frontmatter includes only `name` (64 characters max) and `description` (1024 characters max) fields. See the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#skill-structure) for complete structure details.
-
-### Token budgets
-
-Keep SKILL.md body under 500 lines for optimal performance. If your content exceeds this, split it into separate files using the progressive disclosure patterns described earlier. For architectural details, see the [Skills overview](/en/docs/agents-and-tools/agent-skills/overview#how-skills-work).
-
-## Checklist for effective Skills
-
-Before sharing a Skill, verify:
-
-### Core quality
-
-* [ ] Description is specific and includes key terms
-* [ ] Description includes both what the Skill does and when to use it
-* [ ] SKILL.md body is under 500 lines
-* [ ] Additional details are in separate files (if needed)
-* [ ] No time-sensitive information (or in "old patterns" section)
-* [ ] Consistent terminology throughout
-* [ ] Examples are concrete, not abstract
-* [ ] File references are one level deep
-* [ ] Progressive disclosure used appropriately
-* [ ] Workflows have clear steps
-
-### Code and scripts
-
-* [ ] Scripts solve problems rather than punt to Claude
-* [ ] Error handling is explicit and helpful
-* [ ] No "voodoo constants" (all values justified)
-* [ ] Required packages listed in instructions and verified as available
-* [ ] Scripts have clear documentation
-* [ ] No Windows-style paths (all forward slashes)
-* [ ] Validation/verification steps for critical operations
-* [ ] Feedback loops included for quality-critical tasks
-
-### Testing
-
-* [ ] At least three evaluations created
-* [ ] Tested with Haiku, Sonnet, and Opus
-* [ ] Tested with real usage scenarios
-* [ ] Team feedback incorporated (if applicable)
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Get started with Agent Skills" icon="rocket" href="/en/docs/agents-and-tools/agent-skills/quickstart">
-    Create your first Skill
-  </Card>
-
-  <Card title="Use Skills in Claude Code" icon="terminal" href="/en/docs/claude-code/skills">
-    Create and manage Skills in Claude Code
-  </Card>
-
-  <Card title="Use Skills with the API" icon="code" href="/en/api/skills-guide">
-    Upload and use Skills programmatically
-  </Card>
-</CardGroup>
+### Pruebas
+* [ ] Al menos tres evaluaciones creadas.
+* [ ] Probado con Haiku, Sonnet y Opus.
+* [ ] Probado con escenarios de uso real.

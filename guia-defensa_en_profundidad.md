@@ -1,122 +1,122 @@
-# Defense-in-Depth Validation
+# Validación de Defensa en Profundidad
 
-## Overview
+## Resumen
 
-When you fix a bug caused by invalid data, adding validation at one place feels sufficient. But that single check can be bypassed by different code paths, refactoring, or mocks.
+Cuando corregís un error causado por datos inválidos, añadir una validación en un solo lugar parece suficiente. Pero esa única comprobación puede ser eludida por diferentes rutas de código, refactorizaciones o mocks.
 
-**Core principle:** Validate at EVERY layer data passes through. Make the bug structurally impossible.
+**Principio fundamental:** Validá en CADA capa por la que pasen los datos. Hacé que el error sea estructuralmente imposible.
 
-## Why Multiple Layers
+## Por qué usar múltiples capas
 
-Single validation: "We fixed the bug"
-Multiple layers: "We made the bug impossible"
+Validación única: "Corregimos el error".
+Múltiples capas: "Hicimos que el error sea imposible".
 
-Different layers catch different cases:
-- Entry validation catches most bugs
-- Business logic catches edge cases
-- Environment guards prevent context-specific dangers
-- Debug logging helps when other layers fail
+Diferentes capas capturan diferentes casos:
+- La validación de entrada captura la mayoría de los errores.
+- La lógica de negocio captura los casos de borde.
+- Las guardias de entorno previenen peligros específicos del contexto.
+- El registro de depuración (debug logging) ayuda cuando otras capas fallan.
 
-## The Four Layers
+## Las Cuatro Capas
 
-### Layer 1: Entry Point Validation
-**Purpose:** Reject obviously invalid input at API boundary
+### Capa 1: Validación del Punto de Entrada
+**Propósito:** Rechazar entradas obviamente inválidas en el límite de la API.
 
 ```typescript
 function createProject(name: string, workingDirectory: string) {
   if (!workingDirectory || workingDirectory.trim() === '') {
-    throw new Error('workingDirectory cannot be empty');
+    throw new Error('workingDirectory no puede estar vacío');
   }
   if (!existsSync(workingDirectory)) {
-    throw new Error(`workingDirectory does not exist: ${workingDirectory}`);
+    throw new Error(`workingDirectory no existe: ${workingDirectory}`);
   }
   if (!statSync(workingDirectory).isDirectory()) {
-    throw new Error(`workingDirectory is not a directory: ${workingDirectory}`);
+    throw new Error(`workingDirectory no es un directorio: ${workingDirectory}`);
   }
-  // ... proceed
+  // ... proceder
 }
 ```
 
-### Layer 2: Business Logic Validation
-**Purpose:** Ensure data makes sense for this operation
+### Capa 2: Validación de la Lógica de Negocio
+**Propósito:** Asegurar que los datos tengan sentido para esta operación.
 
 ```typescript
 function initializeWorkspace(projectDir: string, sessionId: string) {
   if (!projectDir) {
-    throw new Error('projectDir required for workspace initialization');
+    throw new Error('projectDir es requerido para la inicialización del espacio de trabajo');
   }
-  // ... proceed
+  // ... proceder
 }
 ```
 
-### Layer 3: Environment Guards
-**Purpose:** Prevent dangerous operations in specific contexts
+### Capa 3: Guardias de Entorno
+**Propósito:** Prevenir operaciones peligrosas en contextos específicos.
 
 ```typescript
 async function gitInit(directory: string) {
-  // In tests, refuse git init outside temp directories
+  // En las pruebas, rechazar git init fuera de los directorios temporales
   if (process.env.NODE_ENV === 'test') {
     const normalized = normalize(resolve(directory));
     const tmpDir = normalize(resolve(tmpdir()));
 
     if (!normalized.startsWith(tmpDir)) {
       throw new Error(
-        `Refusing git init outside temp dir during tests: ${directory}`
+        `Rechazando git init fuera del directorio temporal durante las pruebas: ${directory}`
       );
     }
   }
-  // ... proceed
+  // ... proceder
 }
 ```
 
-### Layer 4: Debug Instrumentation
-**Purpose:** Capture context for forensics
+### Capa 4: Instrumentación de Depuración
+**Propósito:** Capturar el contexto para el análisis forense.
 
 ```typescript
 async function gitInit(directory: string) {
   const stack = new Error().stack;
-  logger.debug('About to git init', {
+  logger.debug('A punto de ejecutar git init', {
     directory,
     cwd: process.cwd(),
     stack,
   });
-  // ... proceed
+  // ... proceder
 }
 ```
 
-## Applying the Pattern
+## Aplicación del Patrón
 
-When you find a bug:
+Cuando encuentres un error:
 
-1. **Trace the data flow** - Where does bad value originate? Where used?
-2. **Map all checkpoints** - List every point data passes through
-3. **Add validation at each layer** - Entry, business, environment, debug
-4. **Test each layer** - Try to bypass layer 1, verify layer 2 catches it
+1. **Rastreá el flujo de datos:** ¿Dónde se origina el valor incorrecto? ¿Dónde se usa?
+2. **Mapeá todos los puntos de control:** Enumerá cada punto por el que pasan los datos.
+3. **Añadí validación en cada capa:** Entrada, negocio, entorno, depuración.
+4. **Probá cada capa:** Intentá eludir la capa 1 y verificá que la capa 2 lo capture.
 
-## Example from Session
+## Ejemplo de la Sesión
 
-Bug: Empty `projectDir` caused `git init` in source code
+Error: Un `projectDir` vacío causó un `git init` en el código fuente.
 
-**Data flow:**
-1. Test setup → empty string
+**Flujo de datos:**
+1. Configuración de la prueba → cadena vacía.
 2. `Project.create(name, '')`
 3. `WorkspaceManager.createWorkspace('')`
-4. `git init` runs in `process.cwd()`
+4. `git init` se ejecuta en `process.cwd()`.
 
-**Four layers added:**
-- Layer 1: `Project.create()` validates not empty/exists/writable
-- Layer 2: `WorkspaceManager` validates projectDir not empty
-- Layer 3: `WorktreeManager` refuses git init outside tmpdir in tests
-- Layer 4: Stack trace logging before git init
+**Cuatro capas añadidas:**
+- Capa 1: `Project.create()` valida que no esté vacío/exista/sea escribible.
+- Capa 2: `WorkspaceManager` valida que `projectDir` no esté vacío.
+- Capa 3: `WorktreeManager` rechaza `git init` fuera de tmpdir en las pruebas.
+- Capa 4: Registro de la traza de la pila antes de `git init`.
 
-**Result:** All 1847 tests passed, bug impossible to reproduce
+**Resultado:** Las 1847 pruebas pasaron, error imposible de reproducir.
 
-## Key Insight
+## Perspectiva Clave
 
-All four layers were necessary. During testing, each layer caught bugs the others missed:
-- Different code paths bypassed entry validation
-- Mocks bypassed business logic checks
-- Edge cases on different platforms needed environment guards
-- Debug logging identified structural misuse
+Las cuatro capas eran necesarias. Durante las pruebas, cada capa capturó errores que las otras pasaron por alto:
+- Diferentes rutas de código eludieron la validación de entrada.
+- Los mocks eludieron las comprobaciones de la lógica de negocio.
+- Los casos de borde en diferentes plataformas necesitaron guardias de entorno.
+- El registro de depuración identificó el mal uso estructural.
 
-**Don't stop at one validation point.** Add checks at every layer.
+**No te detengas en un solo punto de validación.** Añadí comprobaciones en cada capa.
