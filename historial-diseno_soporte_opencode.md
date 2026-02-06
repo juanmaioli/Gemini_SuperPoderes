@@ -1,86 +1,86 @@
-# OpenCode Support Design
+# Diseño del Soporte para OpenCode
 
-**Date:** 2025-11-22
-**Author:** Bot & Jesse
-**Status:** Design Complete, Awaiting Implementation
+**Fecha:** 22-11-2025
+**Autor:** Bot & Jesse
+**Estado:** Diseño completado, a la espera de implementación
 
-## Overview
+## Resumen
 
-Add full superpowers support for OpenCode.ai using a native OpenCode plugin architecture that shares core functionality with the existing Codex implementation.
+Añadir soporte completo de superpowers para OpenCode.ai utilizando una arquitectura de plugin nativa de OpenCode que comparta la funcionalidad principal con la implementación existente de Codex.
 
-## Background
+## Antecedentes
 
-OpenCode.ai is a coding agent similar to Claude Code and Codex. Previous attempts to port superpowers to OpenCode (PR #93, PR #116) used file-copying approaches. This design takes a different approach: building a native OpenCode plugin using their JavaScript/TypeScript plugin system while sharing code with the Codex implementation.
+OpenCode.ai es un agente de codificación similar a Claude Code y Codex. Los intentos anteriores de portar superpowers a OpenCode (PR #93, PR #116) utilizaron enfoques de copia de archivos. Este diseño toma un camino diferente: construir un plugin nativo de OpenCode usando su sistema de plugins en JavaScript/TypeScript mientras se comparte código con la implementación de Codex.
 
-### Key Differences Between Platforms
+### Diferencias Clave entre Plataformas
 
-- **Claude Code**: Native Anthropic plugin system + file-based skills
-- **Codex**: No plugin system → bootstrap markdown + CLI script
-- **OpenCode**: JavaScript/TypeScript plugins with event hooks and custom tools API
+- **Claude Code:** Sistema de plugins nativo de Anthropic + habilidades basadas en archivos.
+- **Codex:** Sin sistema de plugins → bootstrap de markdown + script de CLI.
+- **OpenCode:** Plugins en JavaScript/TypeScript con ganchos (hooks) de eventos y API de herramientas personalizadas.
 
-### OpenCode's Agent System
+### Sistema de Agentes de OpenCode
 
-- **Primary agents**: Build (default, full access) and Plan (restricted, read-only)
-- **Subagents**: General (research, searching, multi-step tasks)
-- **Invocation**: Automatic dispatch by primary agents OR manual `@mention` syntax
-- **Configuration**: Custom agents in `opencode.json` or `~/.config/opencode/agent/`
+- **Agentes primarios:** Build (predeterminado, acceso completo) y Plan (restringido, solo lectura).
+- **Subagentes:** General (investigación, búsqueda, tareas de múltiples pasos).
+- **Invocación:** Despacho automático por los agentes primarios O sintaxis manual de `@mención`.
+- **Configuración:** Agentes personalizados en `opencode.json` o `~/.config/opencode/agent/`.
 
-## Architecture
+## Arquitectura
 
-### High-Level Structure
+### Estructura de Alto Nivel
 
-1. **Shared Core Module** (`lib/skills-core.js`)
-   - Common skill discovery and parsing logic
-   - Used by both Codex and OpenCode implementations
+1. **Módulo Central Compartido** (`lib/skills-core.js`)
+   - Lógica común de descubrimiento y análisis de habilidades.
+   - Utilizado tanto por las implementaciones de Codex como de OpenCode.
 
-2. **Platform-Specific Wrappers**
-   - Codex: CLI script (`.codex/superpowers-codex`)
-   - OpenCode: Plugin module (`.opencode/plugin/superpowers.js`)
+2. **Envoltorios (Wrappers) Específicos de la Plataforma**
+   - Codex: script de CLI (`.codex/superpowers-codex`).
+   - OpenCode: módulo de plugin (`.opencode/plugin/superpowers.js`).
 
-3. **Skill Directories**
-   - Core: `~/.config/opencode/superpowers/skills/` (or installed location)
-   - Personal: `~/.config/opencode/skills/` (shadows core skills)
+3. **Directorios de Habilidades**
+   - Núcleo: `~/.config/opencode/superpowers/skills/` (o ubicación instalada).
+   - Personales: `~/.config/opencode/skills/` (sobreescriben las habilidades del núcleo).
 
-### Code Reuse Strategy
+### Estrategia de Reutilización de Código
 
-Extract common functionality from `.codex/superpowers-codex` into shared module:
+Extraer la funcionalidad común de `.codex/superpowers-codex` al módulo compartido:
 
 ```javascript
 // lib/skills-core.js
 module.exports = {
-  extractFrontmatter(filePath),      // Parse name + description from YAML
-  findSkillsInDir(dir, maxDepth),    // Recursive SKILL.md discovery
-  findAllSkills(dirs),                // Scan multiple directories
-  resolveSkillPath(skillName, dirs), // Handle shadowing (personal > core)
-  checkForUpdates(repoDir)           // Git fetch/status check
+  extractFrontmatter(filePath),      // Analiza nombre + descripción desde YAML
+  findSkillsInDir(dir, maxDepth),    // Descubrimiento recursivo de SKILL.md
+  findAllSkills(dirs),                // Escanea múltiples directorios
+  resolveSkillPath(skillName, dirs), // Maneja la sobreescritura (personal > núcleo)
+  checkForUpdates(repoDir)           // Verificación de git fetch/status
 };
 ```
 
-### Skill Frontmatter Format
+### Formato de Frontmatter de Habilidades
 
-Current format (no `when_to_use` field):
+Formato actual (sin el campo `when_to_use`):
 
 ```yaml
 ---
-name: skill-name
-description: Use when [condition] - [what it does]; [additional context]
+name: nombre-de-la-habilidad
+description: Usar cuando [condición] - [qué hace]; [contexto adicional]
 ---
 ```
 
-## OpenCode Plugin Implementation
+## Implementación del Plugin de OpenCode
 
-### Custom Tools
+### Herramientas Personalizadas
 
-**Tool 1: `use_skill`**
+**Herramienta 1: `use_skill`**
 
-Loads a specific skill's content into the conversation (equivalent to Claude's Skill tool).
+Carga el contenido de una habilidad específica en la conversación (equivalente a la herramienta Skill de Claude).
 
 ```javascript
 {
   name: 'use_skill',
-  description: 'Load and read a specific skill to guide your work',
+  description: 'Carga y lee una habilidad específica para guiar tu trabajo',
   schema: z.object({
-    skill_name: z.string().describe('Name of skill (e.g., "superpowers:brainstorming")')
+    skill_name: z.string().describe('Nombre de la habilidad (ej. "superpowers:brainstorming")')
   }),
   execute: async ({ skill_name }) => {
     const { skillPath, content, frontmatter } = resolveAndReadSkill(skill_name);
@@ -88,7 +88,7 @@ Loads a specific skill's content into the conversation (equivalent to Claude's S
 
     return `# ${frontmatter.name}
 # ${frontmatter.description}
-# Supporting tools and docs are in ${skillDir}
+# Las herramientas de apoyo y la documentación están en ${skillDir}
 # ============================================
 
 ${content}`;
@@ -96,58 +96,58 @@ ${content}`;
 }
 ```
 
-**Tool 2: `find_skills`**
+**Herramienta 2: `find_skills`**
 
-Lists all available skills with metadata.
+Lista todas las habilidades disponibles con sus metadatos.
 
 ```javascript
 {
   name: 'find_skills',
-  description: 'List all available skills',
+  description: 'Lista todas las habilidades disponibles',
   schema: z.object({}),
   execute: async () => {
     const skills = discoverAllSkills();
     return skills.map(s =>
       `${s.namespace}:${s.name}
   ${s.description}
-  Directory: ${s.directory}
+  Directorio: ${s.directory}
 `).join('\n');
   }
 }
 ```
 
-### Session Startup Hook
+### Hook de Inicio de Sesión
 
-When a new session starts (`session.started` event):
+Cuando comienza una nueva sesión (evento `session.started`):
 
-1. **Inject using-superpowers content**
-   - Full content of the using-superpowers skill
-   - Establishes mandatory workflows
+1. **Inyectar el contenido de using-superpowers**
+   - Contenido completo de la habilidad `using-superpowers`.
+   - Establece los flujos de trabajo obligatorios.
 
-2. **Run find_skills automatically**
-   - Display full list of available skills upfront
-   - Include skill directories for each
+2. **Ejecutar find_skills automáticamente**
+   - Mostrar la lista completa de habilidades disponibles desde el principio.
+   - Incluir los directorios de las habilidades para cada una.
 
-3. **Inject tool mapping instructions**
+3. **Inyectar instrucciones de mapeo de herramientas**
    ```markdown
-   **Tool Mapping for OpenCode:**
-   When skills reference tools you don't have, substitute:
+   **Mapeo de Herramientas para OpenCode:**
+   Cuando las habilidades mencionen herramientas que no tenés, sustituilas por:
    - `TodoWrite` → `update_plan`
-   - `Task` with subagents → Use OpenCode subagent system (@mention)
-   - `Skill` tool → `use_skill` custom tool
-   - Read, Write, Edit, Bash → Your native equivalents
+   - `Task` con subagentes → Usá el sistema de subagentes de OpenCode (@mención)
+   - Herramienta `Skill` → Herramienta personalizada `use_skill`
+   - Read, Write, Edit, Bash → Tus equivalentes nativos
 
-   **Skill directories contain:**
-   - Supporting scripts (run with bash)
-   - Additional documentation (read with read tool)
-   - Utilities specific to that skill
+   **Los directorios de habilidades contienen:**
+   - Scripts de apoyo (ejecutar con bash)
+   - Documentación adicional (leer con la herramienta de lectura)
+   - Utilidades específicas para esa habilidad
    ```
 
-4. **Check for updates** (non-blocking)
-   - Quick git fetch with timeout
-   - Notify if updates available
+4. **Buscar actualizaciones** (no bloqueante)
+   - Git fetch rápido con tiempo de espera.
+   - Notificar si hay actualizaciones disponibles.
 
-### Plugin Structure
+## Estructura del Plugin
 
 ```javascript
 // .opencode/plugin/superpowers.js
@@ -174,20 +174,20 @@ export const SuperpowersPlugin = async ({ client, directory, $ }) => {
     tools: [
       {
         name: 'use_skill',
-        description: 'Load and read a specific skill',
+        description: 'Carga y lee una habilidad específica',
         schema: z.object({
           skill_name: z.string()
         }),
         execute: async ({ skill_name }) => {
-          // Implementation using skillsCore
+          // Implementación usando skillsCore
         }
       },
       {
         name: 'find_skills',
-        description: 'List all available skills',
+        description: 'Lista todas las habilidades disponibles',
         schema: z.object({}),
         execute: async () => {
-          // Implementation using skillsCore
+          // Implementación usando skillsCore
         }
       }
     ]
@@ -195,100 +195,27 @@ export const SuperpowersPlugin = async ({ client, directory, $ }) => {
 };
 ```
 
-## File Structure
+## Estructura de Archivos
 
 ```
 superpowers/
 ├── lib/
-│   └── skills-core.js           # NEW: Shared skill logic
+│   └── skills-core.js           # NUEVO: Lógica de habilidades compartida
 ├── .codex/
-│   ├── superpowers-codex        # UPDATED: Use skills-core
+│   ├── superpowers-codex        # ACTUALIZADO: Usa skills-core
 │   ├── superpowers-bootstrap.md
 │   └── INSTALL.md
 ├── .opencode/
 │   ├── plugin/
-│   │   └── superpowers.js       # NEW: OpenCode plugin
-│   └── INSTALL.md               # NEW: Installation guide
-└── skills/                       # Unchanged
+│   │   └── superpowers.js       # NUEVO: Plugin de OpenCode
+│   └── INSTALL.md               # NUEVO: Guía de instalación
+└── skills/                       # Sin cambios
 ```
 
-## Implementation Plan
+## Beneficios
 
-### Phase 1: Refactor Shared Core
-
-1. Create `lib/skills-core.js`
-   - Extract frontmatter parsing from `.codex/superpowers-codex`
-   - Extract skill discovery logic
-   - Extract path resolution (with shadowing)
-   - Update to use only `name` and `description` (no `when_to_use`)
-
-2. Update `.codex/superpowers-codex` to use shared core
-   - Import from `../lib/skills-core.js`
-   - Remove duplicated code
-   - Keep CLI wrapper logic
-
-3. Test Codex implementation still works
-   - Verify bootstrap command
-   - Verify use-skill command
-   - Verify find-skills command
-
-### Phase 2: Build OpenCode Plugin
-
-1. Create `.opencode/plugin/superpowers.js`
-   - Import shared core from `../../lib/skills-core.js`
-   - Implement plugin function
-   - Define custom tools (use_skill, find_skills)
-   - Implement session.started hook
-
-2. Create `.opencode/INSTALL.md`
-   - Installation instructions
-   - Directory setup
-   - Configuration guidance
-
-3. Test OpenCode implementation
-   - Verify session startup bootstrap
-   - Verify use_skill tool works
-   - Verify find_skills tool works
-   - Verify skill directories are accessible
-
-### Phase 3: Documentation & Polish
-
-1. Update README with OpenCode support
-2. Add OpenCode installation to main docs
-3. Update RELEASE-NOTES
-4. Test both Codex and OpenCode work correctly
-
-## Next Steps
-
-1. **Create isolated workspace** (using git worktrees)
-   - Branch: `feature/opencode-support`
-
-2. **Follow TDD where applicable**
-   - Test shared core functions
-   - Test skill discovery and parsing
-   - Integration tests for both platforms
-
-3. **Incremental implementation**
-   - Phase 1: Refactor shared core + update Codex
-   - Verify Codex still works before moving on
-   - Phase 2: Build OpenCode plugin
-   - Phase 3: Documentation and polish
-
-4. **Testing strategy**
-   - Manual testing with real OpenCode installation
-   - Verify skill loading, directories, scripts work
-   - Test both Codex and OpenCode side-by-side
-   - Verify tool mappings work correctly
-
-5. **PR and merge**
-   - Create PR with complete implementation
-   - Test in clean environment
-   - Merge to main
-
-## Benefits
-
-- **Code reuse**: Single source of truth for skill discovery/parsing
-- **Maintainability**: Bug fixes apply to both platforms
-- **Extensibility**: Easy to add future platforms (Cursor, Windsurf, etc.)
-- **Native integration**: Uses OpenCode's plugin system properly
-- **Consistency**: Same skill experience across all platforms
+- **Reutilización de código:** Fuente única de verdad para el descubrimiento/análisis de habilidades.
+- **Mantenibilidad:** Las correcciones de errores se aplican a ambas plataformas.
+- **Extensibilidad:** Fácil de añadir futuras plataformas (Cursor, Windsurf, etc.).
+- **Integración nativa:** Utiliza correctamente el sistema de plugins de OpenCode.
+- **Consistencia:** Misma experiencia de habilidades en todas las plataformas.

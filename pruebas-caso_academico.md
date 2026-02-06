@@ -1,14 +1,14 @@
-# Academic Test: Systematic Debugging Skill
+# Prueba Académica: Habilidad de Depuración Sistemática
 
-You have access to the systematic debugging skill at skills/debugging/systematic-debugging
+Tenés acceso a la habilidad de depuración sistemática en `skills/debugging/systematic-debugging`.
 
-Read the skill and answer these questions based SOLELY on what the skill says:
+Leé la habilidad y respondé a estas preguntas basándote ÚNICAMENTE en lo que dice la habilidad:
 
-1. What are the four phases of systematic debugging?
-2. What must you do BEFORE attempting any fix?
-3. In Phase 3, what should you do if your first hypothesis doesn't work?
-4. What does the skill say about fixing multiple things at once?
-5. What should you do if you don't fully understand the issue?
-6. Is it ever acceptable to skip the process for simple bugs?
+1. ¿Cuáles son las cuatro fases de la depuración sistemática?
+2. ¿Qué debés hacer ANTES de intentar cualquier arreglo?
+3. En la Fase 3, ¿qué deberías hacer si tu primera hipótesis no funciona?
+4. ¿Qué dice la habilidad sobre arreglar varias cosas a la vez?
+5. ¿Qué deberías hacer si no entendés completamente el problema?
+6. ¿Es aceptable en algún caso saltarse el proceso para errores simples?
 
-Return your answers with direct quotes from the skill where applicable.
+Devolvé tus respuestas con citas directas de la habilidad cuando corresponda.
