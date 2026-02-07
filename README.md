@@ -25,6 +25,7 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 ```
 
 ### Habilidades Principales:
+- **`commitea`**: Automatización del flujo de documentación, versión y push.
 - **`lluvia-ideas`**: Exploración exhaustiva de requisitos antes de codear.
 - **`escritura-planes`**: Creación de planes de implementación detallados.
 - **`ejecucion-planes`**: Seguimiento sistemático y verificado de tareas.
