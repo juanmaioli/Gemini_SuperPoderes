@@ -25,18 +25,37 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 ```
 
 ### Habilidades Principales:
-- **`commitea`**: Automatización del flujo de documentación, versión y push.
-- **`lluvia-ideas`**: Exploración exhaustiva de requisitos antes de codear.
-- **`escritura-planes`**: Creación de planes de implementación detallados.
-- **`ejecucion-planes`**: Seguimiento sistemático y verificado de tareas.
-- **`rastreo-causa-raiz`**: Depuración profunda para encontrar el origen real de los errores.
-- **`revision-codigo`**: Rol de Revisor Senior para asegurar la calidad del código.
-- **`accesibilidad-web`**: Garantía de interfaces inclusivas y semánticas (A11y).
-- **`guardia-secretos`**: Prevención de filtraciones de API Keys y datos sensibles.
-- **`localizacion-ar`**: Consistencia lingüística en español de Argentina (es_AR).
-- **`refactorizacion-proactiva`**: Mantenimiento de código limpio y modular (Clean Code).
-- **`gestion-dependencias`**: Administración segura y documentada de librerías externas.
-- **`updateui`**: Aplicación del estándar visual moderno 'UpdateUI' con Bootstrap 5.3.
+
+#### 🚀 Gestión y Flujo
+- **`commitea`**: Automatiza el flujo completo de documentación, versionado semántico, commit y push.
+- **`lluvia-ideas`**: DEBÉS usar esto antes de cualquier trabajo creativo para explorar requisitos y diseño.
+- **`escritura-planes`**: Crea un plan de implementación detallado con tareas pequeñas antes de empezar.
+- **`ejecucion-planes`**: Ejecutá planes de forma sistemática con verificaciones en cada paso.
+- **`implementacion`**: Protocolo para la implementación precisa de tareas y el uso de subagentes.
+
+#### 🔍 Calidad y Revisión
+- **`revision-codigo`**: Asumí el rol de Revisor de Código Senior para validar la calidad y alineación con el plan.
+- **`revision-calidad`**: Asegurá que la implementación sea limpia, probada y mantenible.
+- **`revision-especificaciones`**: Verificá que el código coincida exactamente con lo solicitado en el plan.
+- **`rastreo-causa-raiz`**: Seguí este proceso para encontrar la fuente real de un error en lugar de arreglar síntomas.
+- **`refactorizacion-proactiva`**: Identifica y corrige proactivamente código sucio, funciones largas y nomenclatura inconsistente.
+
+#### 🧪 Pruebas y Robustez
+- **`anti-patrones-pruebas`**: Evitá los anti-patrones de prueba para asegurar un sistema robusto y confiable.
+- **`espera-condicional`**: Evitá tiempos de espera fijos en las pruebas; esperá por la condición real.
+
+#### 🎨 Frontend y UX
+- **`updateui`**: Aplica el estilo visual 'UpdateUI' (Bootstrap 5.3, sombras, modo oscuro) a interfaces web.
+- **`accesibilidad-web`**: Garantiza que todas las interfaces generadas cumplan con estándares de accesibilidad (A11y).
+
+#### 🛡️ Seguridad y Estándares
+- **`guardia-secretos`**: Previene la filtración de información sensible, API keys y archivos privados.
+- **`localizacion-ar`**: Asegura que toda la comunicación y mensajes utilicen español de Argentina (es_AR).
+- **`gestion-dependencias`**: Administra las librerías externas de forma segura y documentada.
+
+#### ⚙️ Meta-Habilidades
+- **`meta-plantilla`**: Plantilla estándar para crear nuevas habilidades para el Agente Gemini.
+- **`meta-registro`**: Registro de referencia sobre cómo blindar habilidades contra la presión del tiempo.
 
 ## 4. 🚀 Modo de Uso
 Una vez instaladas, podés activar las habilidades de dos maneras:
