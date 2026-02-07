@@ -38,8 +38,22 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 - **`gestion-dependencias`**: Administración segura y documentada de librerías externas.
 - **`updateui`**: Aplicación del estándar visual moderno 'UpdateUI' con Bootstrap 5.3.
 
-## 4. 🧪 Validación y Pruebas
+## 4. 🚀 Modo de Uso
+Una vez instaladas, podés activar las habilidades de dos maneras:
+
+### 🗣️ Lenguaje Natural
+Simplemente mencioná la intención o el nombre de la habilidad en tu mensaje. Por ejemplo:
+- *"Hacé una **lluvia-ideas** para una nueva API de usuarios."*
+- *"**commitea** los cambios actuales."* (Activa el flujo automático de documentación y versión).
+- *"Aplicá el estándar **updateui** a este componente."*
+
+### 🛠️ Activación Directa
+Podés pedirle a Gemini que active explícitamente una capacidad:
+- *"Activá la habilidad de **rastreo-causa-raiz** para este error."*
+- *"Usá **escritura-planes** para organizar el desarrollo del módulo X."*
+
+## 5. 🧪 Validación y Pruebas
 Este repositorio no solo contiene instrucciones, sino también un framework para **probar agentes**. En `docs/pruebas/` encontrarás escenarios de "presión" diseñados para verificar si la IA respeta los procesos incluso bajo situaciones de estrés (emergencias en producción, agotamiento, presión social).
 
-## 5. 📜 Licencia
+## 6. 📜 Licencia
 Este proyecto se distribuye bajo los términos de la licencia incluida en el archivo `LICENSE`.
