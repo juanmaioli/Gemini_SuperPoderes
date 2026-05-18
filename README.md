@@ -47,6 +47,11 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 #### 🎨 Frontend y UX
 - **`updateui`**: Aplica el estilo visual 'UpdateUI' (Bootstrap 5.3, sombras, modo oscuro) a interfaces web.
 - **`accesibilidad-web`**: Garantiza que todas las interfaces generadas cumplan con estándares de accesibilidad (A11y).
+- **`agregarvoz`**: Guía para implementar funcionalidades de lectura en voz alta (Text-to-Speech) con resaltado en tiempo real.
+
+#### 💻 Desarrollo y Stacks
+- **`node-sqlite`**: Crea un stack completo de Node.js con Express, EJS, SQLite (better-sqlite3) y Bootstrap 5.3.
+- **`php-mysql`**: Desarrollo y mantenimiento de aplicaciones PHP 8.3 con MariaDB, enfocado en el stack de Drawers (Bootstrap 5.3, mysqli).
 
 #### 🛡️ Seguridad y Estándares
 - **`guardia-secretos`**: Previene la filtración de información sensible, API keys y archivos privados.

@@ -1,0 +1,8 @@
+{
+  "name": "superpowers",
+  "version": "0.3.0",
+  "description": "Colección de habilidades y flujos de trabajo para Gemini CLI",
+  "dependencies": {
+    "@google/gemini-cli": "^0.42.0"
+  }
+}
