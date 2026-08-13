@@ -48,15 +48,24 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 - **`updateui`**: Aplica el estilo visual 'UpdateUI' (Bootstrap 5.3, sombras, modo oscuro) a interfaces web.
 - **`accesibilidad-web`**: Garantiza que todas las interfaces generadas cumplan con estándares de accesibilidad (A11y).
 - **`agregarvoz`**: Guía para implementar funcionalidades de lectura en voz alta (Text-to-Speech) con resaltado en tiempo real.
+- **`galeriamasonry`**: Galería de imágenes estilo Pinterest (Masonry/Packery) interactiva con lightbox y columnas fluidas.
+- **`switch-tema`**: Protocolo para implementar switch de tema claro/oscuro premium con persistencia y CSS en Bootstrap 5.3.
+- **`web-design`**: Especificación gráfica completa (DESIGN.md) y desarrollo UI/UX para Landing Pages y aplicaciones.
+- **`ux-researcher`**: Investigación UX, creación de personas de usuario y definición de flujos de interacción.
 
 #### 💻 Desarrollo y Stacks
 - **`node-sqlite`**: Crea un stack completo de Node.js con Express, EJS, SQLite (better-sqlite3) y Bootstrap 5.3.
 - **`php-mysql`**: Desarrollo y mantenimiento de aplicaciones PHP 8.3 con MariaDB, enfocado en el stack de Drawers (Bootstrap 5.3, mysqli).
+- **`dockerizar`**: Crea Dockerfile optimizados y compose.yml con límites de recursos para despliegue.
 
 #### 🛡️ Seguridad y Estándares
 - **`guardia-secretos`**: Previene la filtración de información sensible, API keys y archivos privados.
 - **`localizacion-ar`**: Asegura que toda la comunicación y mensajes utilicen español de Argentina (es_AR).
 - **`gestion-dependencias`**: Administra las librerías externas de forma segura y documentada.
+- **`menostexto`**: Optimiza las respuestas para responder de forma extremadamente concisa y directa.
+- **`nuevomeno`**: Regla y formato conciso para respuestas directas y бревеs.
+- **`usage-limit-reducer`**: Diagnóstica y aplica reglas de eficiencia para reducir consumo de tokens y límites de uso.
+- **`writing`**: Redacción y revisión de textos, artículos, documentación y copys de UI.
 
 #### ⚙️ Meta-Habilidades
 - **`meta-plantilla`**: Plantilla estándar para crear nuevas habilidades para el Agente Gemini.
