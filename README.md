@@ -27,18 +27,25 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 ### Habilidades Principales:
 
 #### 🚀 Gestión y Flujo
-- **`commitea`**: Automatiza el flujo completo de documentación, versionado semántico, commit y push.
+- **`commitea`**: Automatiza el flujo completo de documentación, versionado semántico, commit, push y publicación en GHCR.
 - **`lluvia-ideas`**: DEBÉS usar esto antes de cualquier trabajo creativo para explorar requisitos y diseño.
+- **`grill-me`**: Entrevista exhaustiva para afinar y validar un plan o diseño.
 - **`escritura-planes`**: Crea un plan de implementación detallado con tareas pequeñas antes de empezar.
 - **`ejecucion-planes`**: Ejecutá planes de forma sistemática con verificaciones en cada paso.
 - **`implementacion`**: Protocolo para la implementación precisa de tareas y el uso de subagentes.
+- **`handoff`**: Compacta la conversación actual en un documento de traspaso para que otro agente continúe el trabajo.
+- **`research`**: Investiga un tema en fuentes primarias mediante un agente en segundo plano y guarda los hallazgos en Markdown.
+- **`teach`**: Enseña una nueva habilidad o concepto de forma estructurada y persistente en el espacio de trabajo.
+- **`wizard`**: Genera un asistente interactivo en Bash para guiar paso a paso procedimientos manuales.
 
 #### 🔍 Calidad y Revisión
 - **`revision-codigo`**: Asumí el rol de Revisor de Código Senior para validar la calidad y alineación con el plan.
 - **`revision-calidad`**: Asegurá que la implementación sea limpia, probada y mantenible.
 - **`revision-especificaciones`**: Verificá que el código coincida exactamente con lo solicitado en el plan.
 - **`rastreo-causa-raiz`**: Seguí este proceso para encontrar la fuente real de un error en lugar de arreglar síntomas.
+- **`evaluaciondefallos`**: Investiga la causa raíz de fallos catastróficos, cuelgues o reinicios del sistema y evalúa daños en discos, logs y servicios.
 - **`refactorizacion-proactiva`**: Identifica y corrige proactivamente código sucio, funciones largas y nomenclatura inconsistente.
+- **`improve-codebase-architecture`**: Analiza el código para detectar oportunidades de mejora arquitectónica y genera un reporte HTML visual.
 
 #### 🧪 Pruebas y Robustez
 - **`anti-patrones-pruebas`**: Evitá los anti-patrones de prueba para asegurar un sistema robusto y confiable.
@@ -57,13 +64,14 @@ gemini skills install ./skills/<nombre-de-la-habilidad>
 - **`node-sqlite`**: Crea un stack completo de Node.js con Express, EJS, SQLite (better-sqlite3) y Bootstrap 5.3.
 - **`php-mysql`**: Desarrollo y mantenimiento de aplicaciones PHP 8.3 con MariaDB, enfocado en el stack de Drawers (Bootstrap 5.3, mysqli).
 - **`dockerizar`**: Crea Dockerfile optimizados y compose.yml con límites de recursos para despliegue.
+- **`imaginea`**: Construye y publica la imagen Docker del proyecto en GitHub Container Registry (GHCR) con versión semántica y tag `latest`.
 
 #### 🛡️ Seguridad y Estándares
 - **`guardia-secretos`**: Previene la filtración de información sensible, API keys y archivos privados.
 - **`localizacion-ar`**: Asegura que toda la comunicación y mensajes utilicen español de Argentina (es_AR).
 - **`gestion-dependencias`**: Administra las librerías externas de forma segura y documentada.
 - **`menostexto`**: Optimiza las respuestas para responder de forma extremadamente concisa y directa.
-- **`nuevomeno`**: Regla y formato conciso para respuestas directas y бревеs.
+- **`nuevomeno`**: Rediseña e implementa un menú desplegable (dropdown) premium en Bootstrap 5.
 - **`usage-limit-reducer`**: Diagnóstica y aplica reglas de eficiencia para reducir consumo de tokens y límites de uso.
 - **`writing`**: Redacción y revisión de textos, artículos, documentación y copys de UI.
 

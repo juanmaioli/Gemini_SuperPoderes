@@ -1,6 +1,6 @@
 ---
 name: commitea
-description: Automatiza el flujo completo de documentación, versionado semántico, commit y push.
+description: Automatiza el flujo completo de documentación, versionado semántico, commit, push y publicación de imagen Docker en GHCR.
 ---
 
 # Habilidad: Commitea
@@ -28,5 +28,5 @@ Realizá el commit asegurándote de usar los siguientes parámetros:
   - Ejemplo para funcionalidades: `🚀 feat: añadir sistema de notificaciones`
 
 ## 5. 🚀 Push
-Ejecutá `git push --tags`. 
+Ejecutá `git push` y `git push --tags`.
 - Si no hay un repositorio remoto configurado o el comando falla, intentá identificar la causa raíz, solucionarlo (si es posible) y reintentar. Si no podés solucionarlo, informá al usuario detalladamente.
